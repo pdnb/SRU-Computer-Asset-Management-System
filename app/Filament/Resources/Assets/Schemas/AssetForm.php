@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Filament\Resources\Assets\Schemas;
+
+use App\Enums\AssetStatus;
+use App\Enums\AssetType;
+use App\Filament\Support\EnumOptions;
+use App\Models\Asset;
+use App\Services\QrCodeGenerator;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class AssetForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                Section::make('ข้อมูลครุภัณฑ์')
+                    ->schema([
+                        TextInput::make('asset_code')
+                            ->label('รหัสครุภัณฑ์')
+                            ->required()
+                            ->maxLength(100)
+                            ->unique(ignoreRecord: true),
+                        Select::make('type')
+                            ->label('ประเภท')
+                            ->options(EnumOptions::for(AssetType::class))
+                            ->required()
+                            ->native(false),
+                        TextInput::make('brand')
+                            ->label('ยี่ห้อ')
+                            ->maxLength(100),
+                        TextInput::make('model')
+                            ->label('รุ่น')
+                            ->maxLength(100),
+                        TextInput::make('serial_number')
+                            ->label('หมายเลขเครื่อง')
+                            ->maxLength(100),
+                        Select::make('status')
+                            ->label('สถานะ')
+                            ->options(EnumOptions::for(AssetStatus::class))
+                            ->default(AssetStatus::InService->value)
+                            ->required()
+                            ->native(false),
+                        DateTimePicker::make('registered_at')
+                            ->label('วันที่ลงทะเบียน')
+                            ->default(now()),
+                        DateTimePicker::make('disposed_at')
+                            ->label('วันที่จำหน่าย')
+                            ->visible(fn ($get) => $get('status') === AssetStatus::Disposed->value),
+                        Textarea::make('notes')
+                            ->label('หมายเหตุ')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2),
+                Section::make('QR Code')
+                    ->schema([
+                        Placeholder::make('qr_preview')
+                            ->label('QR Code ครุภัณฑ์')
+                            ->content(function (?Asset $record): \Illuminate\Support\HtmlString {
+                                if (! $record?->qr_token) {
+                                    return new \Illuminate\Support\HtmlString('<span class="text-gray-400">(สร้างอัตโนมัติเมื่อบันทึก)</span>');
+                                }
+
+                                $svg = QrCodeGenerator::svg(QrCodeGenerator::assetUrl($record->qr_token), 180);
+
+                                return new \Illuminate\Support\HtmlString(
+                                    '<div class="inline-block p-2 bg-white border border-gray-200 rounded-lg">' . $svg . '</div>'
+                                );
+                            })
+                            ->columnSpanFull(),
+                        Placeholder::make('qr_url')
+                            ->label('ลิงก์ (Staff/Admin)')
+                            ->content(fn (?Asset $record): string => $record?->qr_token
+                                ? url('/a/'.$record->qr_token)
+                                : '—')
+                            ->visible(fn (?Asset $record): bool => (bool) $record?->qr_token),
+                        Placeholder::make('current_desk')
+                            ->label('ติดอยู่ที่โต๊ะ')
+                            ->content(function (?Asset $record): string {
+                                if (! $record) {
+                                    return '—';
+                                }
+
+                                $desk = $record->currentDesk();
+
+                                if (! $desk) {
+                                    return 'ยังไม่ผูกโต๊ะ (คลัง/สำรอง)';
+                                }
+
+                                $desk->loadMissing('room.building');
+
+                                return "{$desk->room->building->code} / {$desk->room->code} — {$desk->displayLabel()}";
+                            })
+                            ->visible(fn (?Asset $record): bool => $record !== null),
+                    ])
+                    ->visible(fn (?Asset $record): bool => $record !== null),
+            ]);
+    }
+}
