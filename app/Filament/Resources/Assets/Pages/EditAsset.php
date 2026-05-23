@@ -37,7 +37,7 @@ class EditAsset extends EditRecord
             Action::make('moveAsset')
                 ->label('ย้ายตำแหน่ง')
                 ->icon(Heroicon::OutlinedArrowsRightLeft)
-                ->color('indigo')
+                ->color('gray')
                 ->modalHeading('ย้ายตำแหน่งครุภัณฑ์')
                 ->modalWidth('lg')
                 ->schema(fn (): array => $this->buildMoveSchema())

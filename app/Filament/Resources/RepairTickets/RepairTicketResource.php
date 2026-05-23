@@ -45,7 +45,7 @@ class RepairTicketResource extends Resource
     {
         return [
             'index' => ListRepairTickets::route('/'),
-            'edit'  => EditRepairTicket::route('/{record}/edit'),
+            // 'edit'  => EditRepairTicket::route('/{record}/edit'),
         ];
     }
 }

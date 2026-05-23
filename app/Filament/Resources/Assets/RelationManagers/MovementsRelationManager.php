@@ -11,7 +11,7 @@ class MovementsRelationManager extends RelationManager
 {
     protected static string $relationship = 'movements';
 
-    protected static ?string $title = 'ประวัติการย้ายตำแหน่ง';
+    protected static ?string $title = 'การย้ายตำแหน่ง';
 
     protected static ?string $modelLabel = 'การย้าย';
 

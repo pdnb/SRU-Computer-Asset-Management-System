@@ -54,7 +54,8 @@ class RepairHistoriesRelationManager extends RelationManager
                     ->placeholder('—'),
                 TextColumn::make('status_after')
                     ->label('สถานะหลังซ่อม')
-                    ->formatStateUsing(fn ($state) => $state?->label() ?? '—'),
+                    ->formatStateUsing(fn ($state) => $state?->label() ?? '—')
+                    ->badge(),
                 TextColumn::make('technician.name')
                     ->label('ช่างซ่อม')
                     ->default('—'),

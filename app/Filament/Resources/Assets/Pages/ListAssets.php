@@ -30,7 +30,7 @@ class ListAssets extends ListRecords
     {
         return [
             CreateAction::make(),
-            $this->importFromPromisAction(),
+            // $this->importFromPromisAction(),
         ];
     }
 

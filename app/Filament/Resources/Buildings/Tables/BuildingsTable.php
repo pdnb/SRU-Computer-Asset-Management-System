@@ -30,10 +30,14 @@ class BuildingsTable
                 TextColumn::make('rooms_count')
                     ->label('จำนวนห้อง')
                     ->counts('rooms')
-                    ->sortable(),
+                    ->sortable()
+                    ->badge()
+                    ->color('warning')
+                    ->alignCenter(),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
-                    ->boolean(),
+                    ->boolean()
+                    ->alignCenter(),
                 TextColumn::make('updated_at')
                     ->label('แก้ไขล่าสุด')
                     ->dateTime('d/m/Y H:i')
@@ -43,7 +47,7 @@ class BuildingsTable
             ->defaultSort('code')
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('สถานะ'),
+                    ->label('เปิดใช้งาน'),
                 TrashedFilter::make(),
             ])
             ->recordActions([

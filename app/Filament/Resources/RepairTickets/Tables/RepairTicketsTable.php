@@ -2,9 +2,19 @@
 
 namespace App\Filament\Resources\RepairTickets\Tables;
 
+use App\Enums\AssetStatus;
 use App\Enums\RepairTicketStatus;
 use App\Models\RepairTicket;
+use App\Services\CompleteRepairTicket;
+use App\Services\StartRepairTicket;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -26,16 +36,6 @@ class RepairTicketsTable
                     ->label('ประเภท')
                     ->badge()
                     ->formatStateUsing(fn ($state) => $state?->label() ?? '—'),
-                TextColumn::make('status')
-                    ->label('สถานะ')
-                    ->badge()
-                    ->formatStateUsing(fn (RepairTicketStatus $state): string => $state->label())
-                    ->color(fn (RepairTicketStatus $state): string => match ($state) {
-                        RepairTicketStatus::Reported   => 'warning',
-                        RepairTicketStatus::InProgress => 'info',
-                        RepairTicketStatus::Completed  => 'success',
-                        RepairTicketStatus::Cancelled  => 'gray',
-                    }),
                 TextColumn::make('symptom')
                     ->label('อาการ')
                     ->limit(60)
@@ -62,6 +62,16 @@ class RepairTicketsTable
                     ->label('แจ้งเมื่อ')
                     ->dateTime('d M Y H:i')
                     ->sortable(),
+                TextColumn::make('status')
+                    ->label('สถานะ')
+                    ->badge()
+                    ->formatStateUsing(fn (RepairTicketStatus $state): string => $state->label())
+                    ->color(fn (RepairTicketStatus $state): string => match ($state) {
+                        RepairTicketStatus::Reported   => 'warning',
+                        RepairTicketStatus::InProgress => 'info',
+                        RepairTicketStatus::Completed  => 'success',
+                        RepairTicketStatus::Cancelled  => 'gray',
+                    }),
             ])
             ->defaultSort('reported_at', 'desc')
             ->filters([
@@ -75,7 +85,77 @@ class RepairTicketsTable
                     ]),
             ])
             ->recordActions([
-                EditAction::make()->label('จัดการ'),
+                // EditAction::make()->label('จัดการ'),
+                // ActionGroup::make([
+                    Action::make('startRepair')
+                        ->label('เริ่มซ่อม')
+                        ->icon(Heroicon::OutlinedWrenchScrewdriver)
+                        ->color('info')
+                        ->visible(fn ($record) => $record->status === RepairTicketStatus::Reported)
+                        ->requiresConfirmation()
+                        ->action(function (RepairTicket $record): void {
+                            StartRepairTicket::start($record);
+                            $record->refresh();
+
+                            Notification::make()
+                                ->title('เปลี่ยนสถานะเป็น "กำลังซ่อม" แล้ว')
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('completeRepair')
+                        ->label('ปิดงานซ่อม')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->color('success')
+                        ->visible(fn (RepairTicket $record) => $record->status->isOpen())
+                        ->modalHeading('บันทึกปิดงานซ่อม')
+                        ->modalWidth('lg')
+                        ->schema([
+                            Textarea::make('actions_taken')
+                                ->label('สิ่งที่แก้ไข')
+                                ->required()
+                                ->rows(3),
+                            Textarea::make('parts_used')
+                                ->label('อะไหล่ที่ใช้')
+                                ->rows(2),
+                            TextInput::make('cost')
+                                ->label('ค่าใช้จ่าย')
+                                ->numeric()
+                                ->minValue(0)
+                                ->suffix('บาท'),
+                            Select::make('status_after')
+                                ->label('สถานะครุภัณฑ์หลังซ่อม')
+                                ->options(array_combine(
+                                    array_column(AssetStatus::cases(), 'value'),
+                                    array_map(fn ($s) => $s->label(), AssetStatus::cases()),
+                                ))
+                                ->default(AssetStatus::InService->value)
+                                ->required()
+                                ->native(false),
+                        ])
+                        ->action(function (RepairTicket $record, array $data): void {
+                            $statusAfter = AssetStatus::from($data['status_after']);
+
+                            CompleteRepairTicket::complete(
+                                ticket: $record,
+                                actionsTaken: $data['actions_taken'],
+                                partsUsed: $data['parts_used'] ?? null,
+                                cost: isset($data['cost']) && $data['cost'] !== '' ? (float) $data['cost'] : null,
+                                statusAfter: $statusAfter,
+                                repairedBy: auth()->id(),
+                            );
+
+                            $record->refresh();
+
+                            Notification::make()
+                                ->title('ปิดงานซ่อมเรียบร้อยแล้ว')
+                                ->success()
+                                ->send();
+                        })
+                        ->modalFooterActions(fn ($action) => [
+                            $action->getModalSubmitAction()->color('primary'),
+                            $action->getModalCancelAction()->color('gray'),
+                        ]),
+                // ]),
             ]);
     }
 }

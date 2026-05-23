@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Rooms\Tables;
 
+use App\Filament\Resources\Rooms\RoomResource;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -20,10 +23,6 @@ class RoomsTable
     {
         return $table
             ->columns([
-                TextColumn::make('building.code')
-                    ->label('อาคาร')
-                    ->sortable()
-                    ->searchable(),
                 TextColumn::make('code')
                     ->label('รหัสห้อง')
                     ->searchable()
@@ -35,16 +34,27 @@ class RoomsTable
                 TextColumn::make('student_desk_count')
                     ->label('โต๊ะผู้เรียน')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->badge()
+                    ->color('warning')
+                    ->alignCenter(),
                 TextColumn::make('desks_count')
-                    ->label('โต๊ะในระบบ')
+                    ->label('โต๊ะทั้งหมด')
                     ->counts('desks')
-                    ->sortable(),
+                    ->sortable()
+                    ->badge()
+                    ->color('warning')
+                    ->alignCenter(),
+                TextColumn::make('building.name')
+                    ->label('อาคาร')
+                    ->sortable()
+                    ->searchable(),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
-                    ->boolean(),
+                    ->boolean()
+                    ->alignCenter(),
             ])
-            ->defaultSort('building.code')
+            ->defaultSort('code')
             ->filters([
                 SelectFilter::make('building_id')
                     ->label('อาคาร')
@@ -52,10 +62,15 @@ class RoomsTable
                     ->searchable()
                     ->preload(),
                 TernaryFilter::make('is_active')
-                    ->label('สถานะ'),
+                    ->label('เปิดใช้งาน'),
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                Action::make('dashboard')
+                    ->label('แดชบอร์ด')
+                    ->icon(Heroicon::OutlinedSquares2x2)
+                    ->color('primary')
+                    ->url(fn ($record) => RoomResource::getUrl('dashboard', ['record' => $record])),
                 EditAction::make(),
             ])
             ->toolbarActions([

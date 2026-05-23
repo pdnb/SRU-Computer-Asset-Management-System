@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="utf-8">
-    <title>QR ครุภัณฑ์ {{ $asset->asset_code }}</title>
+    <title>QR ครุภัณฑ์ ({{ count($cards) }} รายการ)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -93,17 +93,13 @@
             🖨 พิมพ์
         </button>
         <a href="{{ url()->previous() }}" style="font-size:14px;color:#374151;">← กลับ</a>
+        <span style="font-size:13px;color:#6b7280;">พิมพ์ QR ครุภัณฑ์ {{ count($cards) }} รายการ</span>
     </div>
 
     <div class="page">
-        <div class="card">
-            <div class="logo-row">SRU Asset Tracking</div>
-            <div class="qr-wrap">{!! $qrSvg !!}</div>
-            <div class="asset-code">{{ $asset->asset_code }}</div>
-            <div class="asset-type">{{ $asset->type->label() }}</div>
-            <div class="brand">{{ $asset->brand }} {{ $asset->model }}</div>
-            <div class="url">{{ url('/a/' . $asset->qr_token) }}</div>
-        </div>
+        @foreach ($cards as $card)
+            @include('qr.partials.asset-card')
+        @endforeach
     </div>
 
 </body>

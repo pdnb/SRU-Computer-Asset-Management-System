@@ -47,11 +47,11 @@ class AssetResource extends Resource
         return AssetsTable::configure($table);
     }
 
-    public static function getRelationManagers(): array
+    public static function getRelations(): array
     {
         return [
-            MovementsRelationManager::class,
-            RepairHistoriesRelationManager::class,
+            'movements'      => MovementsRelationManager::class,
+            'repairHistories' => RepairHistoriesRelationManager::class,
         ];
     }
 

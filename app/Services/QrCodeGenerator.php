@@ -18,6 +18,17 @@ class QrCodeGenerator
             ->generate($url);
     }
 
+    /**
+     * Generate an SVG QR code as a base64 data URI for embedding in PDF.
+     * dompdf requires SVG to be wrapped in an <img> data URI rather than inline.
+     */
+    public static function svgDataUri(string $url, int $size = 200): string
+    {
+        $svg = static::svg($url, $size);
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
     public static function deskUrl(string $qrToken): string
     {
         return url('/d/' . $qrToken);

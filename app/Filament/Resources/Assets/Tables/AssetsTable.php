@@ -4,12 +4,17 @@ namespace App\Filament\Resources\Assets\Tables;
 
 use App\Enums\AssetStatus;
 use App\Enums\AssetType;
+use App\Filament\Actions\PrintAssetQrBulkAction;
+use App\Filament\Resources\Assets\AssetResource;
 use App\Models\Asset;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -39,16 +44,6 @@ class AssetsTable
                 TextColumn::make('model')
                     ->label('รุ่น')
                     ->toggleable(),
-                TextColumn::make('status')
-                    ->label('สถานะ')
-                    ->badge()
-                    ->formatStateUsing(fn (AssetStatus $state): string => $state->label())
-                    ->color(fn (AssetStatus $state): string => match ($state->trafficLightColor()) {
-                        'green' => 'success',
-                        'yellow' => 'warning',
-                        'red' => 'danger',
-                        default => 'gray',
-                    }),
                 TextColumn::make('desk_location')
                     ->label('ตำแหน่ง')
                     ->getStateUsing(function (Asset $record): string {
@@ -61,6 +56,16 @@ class AssetsTable
                         $desk->loadMissing('room.building');
 
                         return "{$desk->room->building->code}/{$desk->room->code} โต๊ะ {$desk->desk_number}";
+                    }),
+                TextColumn::make('status')
+                    ->label('สถานะ')
+                    ->badge()
+                    ->formatStateUsing(fn (AssetStatus $state): string => $state->label())
+                    ->color(fn (AssetStatus $state): string => match ($state->trafficLightColor()) {
+                        'green' => 'success',
+                        'yellow' => 'warning',
+                        'red' => 'danger',
+                        default => 'gray',
                     }),
                 TextColumn::make('registered_at')
                     ->label('ลงทะเบียน')
@@ -92,6 +97,7 @@ class AssetsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    PrintAssetQrBulkAction::make(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

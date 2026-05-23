@@ -17,6 +17,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,15 +50,24 @@ class RoomsRelationManager extends RelationManager
                 TextColumn::make('student_desk_count')
                     ->label('โต๊ะผู้เรียน')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->badge()
+                    ->color('warning')
+                    ->alignCenter(),
                 TextColumn::make('desks_count')
-                    ->label('โต๊ะในระบบ')
-                    ->counts('desks'),
+                    ->label('โต๊ะทั้งหมด')
+                    ->counts('desks')
+                    ->badge()
+                    ->color('warning')
+                    ->alignCenter(),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
-                    ->boolean(),
+                    ->boolean()
+                    ->alignCenter(),
             ])
             ->filters([
+                TernaryFilter::make('is_active')
+                    ->label('เปิดใช้งาน'),
                 TrashedFilter::make(),
             ])
             ->headerActions([

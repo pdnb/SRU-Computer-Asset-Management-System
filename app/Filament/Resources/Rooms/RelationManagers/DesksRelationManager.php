@@ -34,7 +34,7 @@ class DesksRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        return DesksTable::configure($table)
+        return DesksTable::configure($table, true)
             ->headerActions([
                 CreateAction::make(),
             ])

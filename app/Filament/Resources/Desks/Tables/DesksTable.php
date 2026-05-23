@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Desks\Tables;
 
+use App\Filament\Actions\PrintDeskQrBulkAction;
 use App\Models\Desk;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -17,18 +18,11 @@ use Filament\Tables\Table;
 
 class DesksTable
 {
-    public static function configure(Table $table): Table
+    public static function configure(Table $table, bool $isRelationManager = false): Table
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['room.building', 'caseAsset', 'monitorAsset']))
             ->columns([
-                TextColumn::make('room.building.code')
-                    ->label('อาคาร')
-                    ->sortable(),
-                TextColumn::make('room.code')
-                    ->label('ห้อง')
-                    ->sortable()
-                    ->searchable(),
                 TextColumn::make('desk_number')
                     ->label('โต๊ะ')
                     ->formatStateUsing(fn (Desk $record): string => $record->displayLabel())
@@ -41,6 +35,15 @@ class DesksTable
                     ->label('หน้าจอ')
                     ->placeholder('—')
                     ->description(fn (Desk $record) => $record->monitorAsset?->status->label()),
+                TextColumn::make('room.name')
+                    ->label('ห้อง')
+                    ->sortable()
+                    ->searchable()
+                    ->hidden($isRelationManager),
+                TextColumn::make('room.building.name')
+                    ->label('อาคาร')
+                    ->sortable()
+                    ->hidden($isRelationManager),
                 TextColumn::make('status_summary')
                     ->label('สถานะรวม')
                     ->badge()
@@ -58,9 +61,10 @@ class DesksTable
                     }),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
-                    ->boolean(),
+                    ->boolean()
+                    ->alignCenter(),
             ])
-            ->defaultSort('room_id')
+            ->defaultSort('id')
             ->filters([
                 SelectFilter::make('room_id')
                     ->label('ห้อง')
@@ -68,7 +72,7 @@ class DesksTable
                     ->searchable()
                     ->preload(),
                 TernaryFilter::make('is_active')
-                    ->label('สถานะ'),
+                    ->label('เปิดใช้งาน'),
                 TrashedFilter::make(),
             ])
             ->recordActions([
@@ -76,6 +80,7 @@ class DesksTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    PrintDeskQrBulkAction::make(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

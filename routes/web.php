@@ -43,6 +43,8 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/print/desk/{desk}', [QrPrintController::class, 'desk'])->name('qr.print.desk');
     Route::get('/print/asset/{asset}', [QrPrintController::class, 'asset'])->name('qr.print.asset');
+    Route::get('/print/desks', [QrPrintController::class, 'desks'])->name('qr.print.desks');
+    Route::get('/print/assets', [QrPrintController::class, 'assets'])->name('qr.print.assets');
 });
 
 /*

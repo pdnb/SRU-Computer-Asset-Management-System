@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="utf-8">
-    <title>QR โต๊ะ {{ $desk->displayLabel() }}</title>
+    <title>QR โต๊ะ ({{ count($cards) }} รายการ)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -87,18 +87,13 @@
             🖨 พิมพ์
         </button>
         <a href="{{ url()->previous() }}" style="font-size:14px;color:#374151;">← กลับ</a>
+        <span style="font-size:13px;color:#6b7280;">พิมพ์ QR โต๊ะ {{ count($cards) }} รายการ</span>
     </div>
 
     <div class="page">
-        <div class="card">
-            <div class="logo-row">SRU Asset Tracking</div>
-            <div class="qr-wrap">{!! $qrSvg !!}</div>
-            <div class="desk-label">{{ $desk->displayLabel() }}</div>
-            <div class="room-label">
-                {{ $desk->room->building->code }} / {{ $desk->room->code }} — {{ $desk->room->name }}
-            </div>
-            <div class="url">{{ url('/d/' . $desk->qr_token) }}</div>
-        </div>
+        @foreach ($cards as $card)
+            @include('qr.partials.desk-card')
+        @endforeach
     </div>
 
 </body>
