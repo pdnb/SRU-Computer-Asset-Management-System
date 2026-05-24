@@ -29,15 +29,17 @@
                     d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
-            {{ $desk->room->building->code }} / {{ $desk->room->code }} — {{ $desk->room->name }}
+            {{ $desk->room->building->name }} / {{ $desk->room->name }}
         </p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-            {{ $desk->displayLabel() }}
-        </h1>
-        <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full text-xs font-medium ring-1 {{ $badgeBg }}">
-            <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
-            {{ $badgeText }}
-        </span>
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                {{ $desk->displayLabel() }}
+            </h1>
+            <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full text-xs font-medium ring-1 {{ $badgeBg }}">
+                <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
+                {{ $badgeText }}
+            </span>
+        </div>
     </div>
 
     {{-- Success banner --}}
@@ -81,9 +83,11 @@
                     <div class="flex items-center gap-2">
                         <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center">
                             @if ($slot['type'] === 'case')
-                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                        d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect width="14" height="20" x="5" y="2" rx="2" stroke-width="1.5"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 14h.01"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 6h6"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 10h6"/>
                                 </svg>
                             @else
                                 <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,19 +105,16 @@
                 </div>
 
                 @if ($asset)
-                    @guest
-                        <p class="text-sm font-medium text-slate-800">{{ $asset->brand }} {{ $asset->model }}</p>
-                    @endguest
+                    <p class="text-sm font-bold text-slate-900">{{ $asset->asset_code }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $asset->brand }} {{ $asset->model }}</p>
+                    @if ($asset->serial_number)
+                        <p class="text-xs text-slate-400 font-mono mt-0.5">S/N: {{ $asset->serial_number }}</p>
+                    @endif
 
                     @auth
                         @if (auth()->user()->canRepairAssets())
-                            <p class="text-sm font-bold text-slate-900">{{ $asset->asset_code }}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ $asset->brand }} {{ $asset->model }}</p>
-                            @if ($asset->serial_number)
-                                <p class="text-xs text-slate-400 font-mono mt-0.5">S/N: {{ $asset->serial_number }}</p>
-                            @endif
-
                             {{-- Quick status buttons --}}
+                            {{--
                             <div class="mt-3 flex flex-wrap gap-1.5">
                                 @foreach (\App\Enums\AssetStatus::cases() as $s)
                                     @if ($s !== $asset->status)
@@ -137,7 +138,7 @@
                                     @endif
                                 @endforeach
                             </div>
-
+                           --}}
                             <a href="{{ route('qr.asset', $asset->qr_token) }}"
                                class="mt-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-blue-600 bg-blue-50 ring-1 ring-blue-100 hover:bg-blue-100 transition-colors">
                                 ดูรายละเอียด

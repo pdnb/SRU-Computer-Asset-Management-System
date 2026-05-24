@@ -14,6 +14,24 @@ use Illuminate\Support\Str;
 
 class DemoAssetTrackingSeeder extends Seeder
 {
+    /** @var list<string> */
+    private const ROOM_FILES = [
+        'com1_stations.php',
+        'com2_stations.php',
+        'com3_stations.php',
+        'com4_stations.php',
+        'com5_stations.php',
+        'com6_stations.php',
+        'com7_stations.php',
+        'com8_stations.php',
+        'com9_stations.php',
+        'com10_stations.php',
+        'com11_stations.php',
+        'lab2_stations.php',
+        'multi_stations.php',
+        'banburi_stations.php',
+    ];
+
     public function run(): void
     {
         $admin = User::query()->where('email', 'admin@sru.local')->first();
@@ -29,33 +47,53 @@ class DemoAssetTrackingSeeder extends Seeder
             ['code' => 'DIPANGKORN'],
             [
                 'name'        => 'อาคารทีปังกรรัศมีโชติ',
-                'description' => '',
+                'description' => 'ข้อมูลจาก Excel ข้อมูลคอมห้องเรียนอาคารทีปังกร_2-2568',
                 'is_active'   => true,
             ]
         );
 
-        $this->seedCom1Room($building);
+        foreach (self::ROOM_FILES as $file) {
+            $path = database_path('data/rooms/' . $file);
+
+            if (! is_file($path)) {
+                $this->command?->warn("Skip missing room data: {$file}");
+
+                continue;
+            }
+
+            /** @var array{room: array<string, mixed>, stations: list<array<string, mixed>>} $data */
+            $data = require $path;
+            $this->seedRoom($building, $data);
+            $this->command?->info("Seeded {$data['room']['code']} ({$data['room']['name']})");
+        }
     }
 
-    private function seedCom1Room(Building $building): void
+    /**
+     * @param  array{room: array<string, mixed>, stations: list<array<string, mixed>>}  $data
+     */
+    private function seedRoom(Building $building, array $data): void
     {
+        $meta = $data['room'];
+        $model = $meta['model'] ?? null;
+
         $room = Room::query()->updateOrCreate(
             [
                 'building_id' => $building->id,
-                'code'        => 'COM1',
+                'code'        => $meta['code'],
             ],
             [
-                'name'               => 'คอมพิวเตอร์ 1',
-                'student_desk_count' => 42,
-                'description'        => 'OptiPlex 3060 — ข้อมูลจากแผนผังห้องปฏิบัติการ',
+                'name'               => $meta['name'],
+                'student_desk_count' => (int) $meta['student_desk_count'],
+                'description'        => $model ? trim((string) $model) : '',
                 'is_active'          => true,
             ]
         );
 
-        $stations = require database_path('data/com1_stations.php');
+        $seededDeskNumbers = [];
 
-        foreach ($stations as $s) {
-            $deskNumber = $s['desk'];
+        foreach ($data['stations'] as $s) {
+            $deskNumber = (int) $s['desk'];
+            $seededDeskNumbers[] = $deskNumber;
 
             $desk = Desk::query()->firstOrNew([
                 'room_id'     => $room->id,
@@ -73,44 +111,57 @@ class DemoAssetTrackingSeeder extends Seeder
 
             $desk->save();
 
-            $isMismatch = $s['sheet_status'] === 'mismatch';
+            $monitorId = null;
+            $caseId    = null;
 
-            $monitorNotes = $this->buildNotes($s['monitor_notes'], $isMismatch);
-            $caseNotes    = $this->buildNotes($s['case_notes'], $isMismatch);
+            if (! empty($s['monitor_serial'])) {
+                $isMismatch = ($s['sheet_status'] ?? 'normal') === 'mismatch';
+                $monitor = $this->upsertAsset(
+                    assetCode:    (string) $s['monitor_serial'],
+                    type:         AssetType::Monitor,
+                    brand:        $s['monitor_brand'] ?? null,
+                    model:        $this->assetModel($s['monitor_brand'] ?? null, $model),
+                    serialNumber: (string) $s['monitor_serial'],
+                    status:       $this->resolveStatus($s['monitor_notes'] ?? null),
+                    notes:        $this->buildNotes($s['monitor_notes'] ?? null, $isMismatch),
+                );
+                $monitorId = $monitor->id;
+            }
 
-            $monitorStatus = $this->resolveStatus($s['monitor_notes']);
-            $caseStatus    = $this->resolveStatus($s['case_notes']);
-
-            $monitor = $this->upsertAsset(
-                assetCode:    $s['monitor_serial'],
-                type:         AssetType::Monitor,
-                brand:        $s['monitor_brand'],
-                model:        $s['monitor_brand'] ?? 'Generic',
-                serialNumber: $s['monitor_serial'],
-                status:       $monitorStatus,
-                notes:        $monitorNotes,
-            );
-
-            $case = $this->upsertAsset(
-                assetCode:    $s['case_serial'],
-                type:         AssetType::CaseUnit,
-                brand:        $s['case_brand'],
-                model:        'OptiPlex 3060',
-                serialNumber: $s['case_serial'],
-                status:       $caseStatus,
-                notes:        $caseNotes,
-            );
+            if (! empty($s['case_serial'])) {
+                $isMismatch = ($s['sheet_status'] ?? 'normal') === 'mismatch';
+                $case = $this->upsertAsset(
+                    assetCode:    (string) $s['case_serial'],
+                    type:         AssetType::CaseUnit,
+                    brand:        $s['case_brand'] ?? null,
+                    model:        $this->assetModel($s['case_brand'] ?? null, $model),
+                    serialNumber: (string) $s['case_serial'],
+                    status:       $this->resolveStatus($s['case_notes'] ?? null),
+                    notes:        $this->buildNotes($s['case_notes'] ?? null, $isMismatch),
+                );
+                $caseId = $case->id;
+            }
 
             $desk->update([
-                'monitor_asset_id' => $monitor->id,
-                'case_asset_id'    => $case->id,
+                'monitor_asset_id' => $monitorId,
+                'case_asset_id'    => $caseId,
             ]);
         }
+
+        $room->desks()
+            ->whereNotIn('desk_number', $seededDeskNumbers)
+            ->delete();
     }
 
-    /**
-     * สร้าง notes สำหรับ asset โดยรวมหมายเหตุแผนผัง + ป้าย "ครุภัณฑ์ไม่ตรง" เมื่อโต๊ะสีส้ม
-     */
+    private function assetModel(?string $brand, ?string $roomModel): string
+    {
+        if ($roomModel) {
+            return trim($roomModel);
+        }
+
+        return $brand ?? 'Generic';
+    }
+
     private function buildNotes(?string $rawNote, bool $isMismatch): ?string
     {
         $parts = array_filter([
@@ -121,9 +172,6 @@ class DemoAssetTrackingSeeder extends Seeder
         return $parts ? implode(' — ', $parts) : null;
     }
 
-    /**
-     * แปลงหมายเหตุ "เสีย" → AssetStatus::Damaged, อื่นๆ → InService
-     */
     private function resolveStatus(?string $notes): AssetStatus
     {
         if ($notes !== null && str_contains($notes, 'เสีย')) {

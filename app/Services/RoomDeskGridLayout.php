@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 class RoomDeskGridLayout
 {
     /** จำนวนโต๊ะต่อแถวในส่วนผู้เรียน */
-    public const STUDENT_COLUMNS = 5;
+    public const STUDENT_COLUMNS = 6;
 
     /**
      * คืนโครงสร้างผังห้อง:

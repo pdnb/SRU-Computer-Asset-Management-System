@@ -1,0 +1,72 @@
+{
+  "COM1": {
+    "desks": 43,
+    "max_desk": 42,
+    "file": "com1_stations.php"
+  },
+  "COM2": {
+    "desks": 43,
+    "max_desk": 42,
+    "file": "com2_stations.php"
+  },
+  "COM3": {
+    "desks": 40,
+    "max_desk": 39,
+    "file": "com3_stations.php"
+  },
+  "COM4": {
+    "desks": 43,
+    "max_desk": 42,
+    "file": "com4_stations.php"
+  },
+  "COM5": {
+    "desks": 35,
+    "max_desk": 35,
+    "file": "com5_stations.php"
+  },
+  "COM6": {
+    "desks": 43,
+    "max_desk": 42,
+    "file": "com6_stations.php"
+  },
+  "COM7": {
+    "desks": 46,
+    "max_desk": 45,
+    "file": "com7_stations.php"
+  },
+  "COM8": {
+    "desks": 45,
+    "max_desk": 44,
+    "file": "com8_stations.php"
+  },
+  "COM9": {
+    "desks": 41,
+    "max_desk": 44,
+    "file": "com9_stations.php"
+  },
+  "COM10": {
+    "desks": 45,
+    "max_desk": 45,
+    "file": "com10_stations.php"
+  },
+  "COM11": {
+    "desks": 42,
+    "max_desk": 42,
+    "file": "com11_stations.php"
+  },
+  "LAB2": {
+    "desks": 46,
+    "max_desk": 45,
+    "file": "lab2_stations.php"
+  },
+  "MULTI": {
+    "desks": 52,
+    "max_desk": 55,
+    "file": "multi_stations.php"
+  },
+  "BANBURI": {
+    "desks": 83,
+    "max_desk": 82,
+    "file": "banburi_stations.php"
+  }
+}

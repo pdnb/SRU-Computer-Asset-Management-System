@@ -6,10 +6,11 @@ use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
 use App\Livewire\Qr\ScanAssetPage;
 use App\Livewire\Qr\ScanDeskPage;
+use App\Livewire\RoomMapPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+Route::livewire('/', 'pages::room-map')->name('room-map');
 
 /*
 |--------------------------------------------------------------------------
