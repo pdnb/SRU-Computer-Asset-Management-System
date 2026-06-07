@@ -4,21 +4,25 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\LaravelPasskeys\Models\Concerns\HasPasskeys;
+use Spatie\LaravelPasskeys\Models\Concerns\InteractsWithPasskeys;
 
-#[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'oauth_sub', 'password', 'role', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasPasskeys
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    use InteractsWithPasskeys;
 
     protected function casts(): array
     {
@@ -93,5 +97,28 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->isAdmin();
+    }
+
+    public function canUseQrPortal(): bool
+    {
+        return $this->is_active && $this->role !== UserRole::User;
+    }
+
+    public function qrPortalDenialMessage(): ?string
+    {
+        if (! $this->is_active) {
+            return 'บัญชีของคุณถูกระงับการใช้งาน';
+        }
+
+        if ($this->role === UserRole::User) {
+            return 'เฉพาะเจ้าหน้าที่และผู้ดูแลระบบเท่านั้นที่สามารถเข้าสู่ระบบได้';
+        }
+
+        return null;
+    }
+
+    public function getPasskeyDisplayName(): string
+    {
+        return $this->name ?? $this->email;
     }
 }

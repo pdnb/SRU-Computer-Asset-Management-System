@@ -22,11 +22,15 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                 </div>
-                <span class="font-semibold text-sm tracking-tight text-slate-800">SRU Computer Asset Management</span>
+                <span class="font-semibold text-sm tracking-tight text-slate-800">SRU CAMS</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
                 @auth
                     <span class="text-slate-500 hidden sm:inline text-xs">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('qr.passkeys') }}"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 ring-1 ring-slate-200 bg-white hover:bg-slate-50 transition-colors">
+                        Passkey
+                    </a>
                     <form method="POST" action="{{ route('qr.logout') }}" class="inline">
                         @csrf
                         <button type="submit"

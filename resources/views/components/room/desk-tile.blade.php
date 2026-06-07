@@ -60,7 +60,7 @@
     </div>
 
     {{-- Asset cards --}}
-    <div class="space-y-1.5">
+    <div class="space-y-2">
         @foreach ($assetSlots as $slot)
             @php
                 $asset = $slot['asset'];
@@ -73,10 +73,10 @@
                 };
                 $slotLabel = $asset ? $asset->status->label() : 'ไม่มีอุปกรณ์';
             @endphp
-            <div class="bg-slate-50 overflow-hidden">
+            <div class="overflow-hidden">
                 <div class="flex items-center justify-between gap-1">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <div class="w-5 h-5 shrink-0 rounded-md bg-slate-100 flex items-center justify-center">
+                    <div class="flex items-center gap-1 min-w-0">
+                        <div class="w-3 h-3 shrink-0 rounded-md flex items-center justify-center">
                             @if ($slot['type'] === 'case')
                                 <svg class="w-3 h-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <rect width="14" height="20" x="5" y="2" rx="2" stroke-width="1.5"/>

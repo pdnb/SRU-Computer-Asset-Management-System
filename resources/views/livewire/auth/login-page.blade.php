@@ -41,6 +41,36 @@
                 <span wire:loading.remove>เข้าสู่ระบบ</span>
                 <span wire:loading>กำลังตรวจสอบ…</span>
             </button>
+
+            @php
+                $postLoginRedirect = $redirect && str_starts_with($redirect, url('/'))
+                    ? $redirect
+                    : route('room-map');
+            @endphp
+
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center text-xs">
+                    <span class="bg-white px-2 text-gray-500">หรือ</span>
+                </div>
+            </div>
+
+            @if (config('services.uapp.client_id'))
+                <a
+                    href="{{ route('auth.uapp.redirect', ['redirect' => $postLoginRedirect]) }}"
+                    class="flex w-full items-center justify-center rounded-lg border border-blue-600 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
+                >
+                    เข้าสู่ระบบด้วยบัญชีมหาวิทยาลัย
+                </a>
+            @endif
+
+            <x-passkeys::authenticate :redirect="$postLoginRedirect" />
         </form>
+
+        <p class="mt-4 text-center text-xs text-gray-500">
+            ยังไม่มี Passkey? เข้าสู่ระบบด้วยรหัสผ่านก่อน แล้วไปที่เมนู Passkey เพื่อลงทะเบียน
+        </p>
     </div>
 </div>

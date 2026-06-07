@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'uapp' => [
+        'client_id' => env('UAPP_OAUTH_CLIENT_ID'),
+        'client_secret' => env('UAPP_OAUTH_CLIENT_SECRET'),
+        'redirect' => env('UAPP_OAUTH_REDIRECT_URI'),
+        'authorize_url' => env('UAPP_OAUTH_AUTHORIZE_URL'),
+        'token_url' => env('UAPP_OAUTH_TOKEN_URL'),
+        'userinfo_url' => env('UAPP_OAUTH_USERINFO_URL'),
+        'allowed_domain' => env('UAPP_EMAIL_DOMAIN', 'sru.ac.th'),
+    ],
+
 ];

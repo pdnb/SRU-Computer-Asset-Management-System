@@ -1,14 +1,27 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticateUsingPasskeyController;
+use App\Http\Controllers\Auth\UAppAuthController;
 use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
 use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
+use App\Livewire\Auth\PasskeySettingsPage;
 use App\Livewire\Qr\ScanAssetPage;
 use App\Livewire\Qr\ScanDeskPage;
-use App\Livewire\RoomMapPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Spatie\LaravelPasskeys\Http\Controllers\GeneratePasskeyAuthenticationOptionsController;
+
+Route::prefix('passkeys')->group(function () {
+    Route::get(
+        'authentication-options',
+        GeneratePasskeyAuthenticationOptionsController::class,
+    )->name('passkeys.authentication_options');
+
+    Route::post('authenticate', AuthenticateUsingPasskeyController::class)
+        ->name('passkeys.login');
+});
 
 Route::livewire('/', 'pages::room-map')->name('room-map');
 
@@ -31,6 +44,7 @@ Route::get('/qr/desk/{desk:qr_token}.svg', [QrImageController::class, 'desk'])->
 */
 
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
+    Route::get('/account/passkeys', PasskeySettingsPage::class)->name('qr.passkeys');
     Route::get('/a/{asset:qr_token}', ScanAssetPage::class)->name('qr.asset');
     Route::get('/qr/asset/{asset:qr_token}.svg', [QrImageController::class, 'asset'])->name('qr.asset.image');
 });
@@ -56,6 +70,8 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', LoginPage::class)->name('qr.login');
+    Route::get('/auth/uapp/redirect', [UAppAuthController::class, 'redirect'])->name('auth.uapp.redirect');
+    Route::get('/auth/uapp/callback', [UAppAuthController::class, 'callback'])->name('auth.uapp.callback');
 });
 
 Route::post('/logout', function () {

@@ -39,7 +39,7 @@ new class extends Component
         $buildings->each(function (Building $building) {
             $building->setRelation(
                 'activeRooms',
-                $building->activeRooms->sortBy('code')->values()
+                $building->activeRooms->sortBy('name')->values()
             );
         });
 
