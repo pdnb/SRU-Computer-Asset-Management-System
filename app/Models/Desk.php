@@ -98,13 +98,17 @@ class Desk extends Model
     }
 
     /**
-     * สีรวมโต๊ะสำหรับแดชบอร์ด: แดง > เหลือง > เขียว > เทา
+     * สีรวมโต๊ะสำหรับแดชบอร์ด: ไม่ครบ 2 ชิ้น > แดง > เหลือง > เขียว > เทา
      */
     public function aggregateTrafficLightColor(): string
     {
-        $colors = collect([$this->caseAsset, $this->monitorAsset])
-            ->filter()
-            ->map(fn (Asset $asset) => $asset->status->trafficLightColor());
+        $assets = collect([$this->caseAsset, $this->monitorAsset])->filter();
+
+        if ($assets->count() < 2) {
+            return 'red';
+        }
+
+        $colors = $assets->map(fn (Asset $asset) => $asset->status->trafficLightColor());
 
         if ($colors->contains('red')) {
             return 'red';

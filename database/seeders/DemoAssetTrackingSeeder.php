@@ -46,14 +46,14 @@ class DemoAssetTrackingSeeder extends Seeder
         $building = Building::query()->updateOrCreate(
             ['code' => 'DIPANGKORN'],
             [
-                'name'        => 'อาคารทีปังกรรัศมีโชติ',
+                'name' => 'อาคารทีปังกรรัศมีโชติ',
                 'description' => 'ข้อมูลจาก Excel ข้อมูลคอมห้องเรียนอาคารทีปังกร_2-2568',
-                'is_active'   => true,
+                'is_active' => true,
             ]
         );
 
-        foreach (self::ROOM_FILES as $file) {
-            $path = database_path('data/rooms/' . $file);
+        foreach (self::ROOM_FILES as $index => $file) {
+            $path = database_path('data/rooms/'.$file);
 
             if (! is_file($path)) {
                 $this->command?->warn("Skip missing room data: {$file}");
@@ -63,7 +63,7 @@ class DemoAssetTrackingSeeder extends Seeder
 
             /** @var array{room: array<string, mixed>, stations: list<array<string, mixed>>} $data */
             $data = require $path;
-            $this->seedRoom($building, $data);
+            $this->seedRoom($building, $data, $index + 1);
             $this->command?->info("Seeded {$data['room']['code']} ({$data['room']['name']})");
         }
     }
@@ -71,7 +71,7 @@ class DemoAssetTrackingSeeder extends Seeder
     /**
      * @param  array{room: array<string, mixed>, stations: list<array<string, mixed>>}  $data
      */
-    private function seedRoom(Building $building, array $data): void
+    private function seedRoom(Building $building, array $data, int $ordering): void
     {
         $meta = $data['room'];
         $model = $meta['model'] ?? null;
@@ -79,13 +79,14 @@ class DemoAssetTrackingSeeder extends Seeder
         $room = Room::query()->updateOrCreate(
             [
                 'building_id' => $building->id,
-                'code'        => $meta['code'],
+                'code' => $meta['code'],
             ],
             [
-                'name'               => $meta['name'],
+                'name' => $meta['name'],
                 'student_desk_count' => (int) $meta['student_desk_count'],
-                'description'        => $model ? trim((string) $model) : '',
-                'is_active'          => true,
+                'description' => $model ? trim((string) $model) : '',
+                'is_active' => true,
+                'ordering' => $ordering,
             ]
         );
 
@@ -96,12 +97,12 @@ class DemoAssetTrackingSeeder extends Seeder
             $seededDeskNumbers[] = $deskNumber;
 
             $desk = Desk::query()->firstOrNew([
-                'room_id'     => $room->id,
+                'room_id' => $room->id,
                 'desk_number' => $deskNumber,
             ]);
 
             $desk->fill([
-                'label'     => $deskNumber === 0 ? 'โต๊ะผู้สอน' : null,
+                'label' => $deskNumber === 0 ? 'โต๊ะผู้สอน' : null,
                 'is_active' => true,
             ]);
 
@@ -112,18 +113,18 @@ class DemoAssetTrackingSeeder extends Seeder
             $desk->save();
 
             $monitorId = null;
-            $caseId    = null;
+            $caseId = null;
 
             if (! empty($s['monitor_serial'])) {
                 $isMismatch = ($s['sheet_status'] ?? 'normal') === 'mismatch';
                 $monitor = $this->upsertAsset(
-                    assetCode:    (string) $s['monitor_serial'],
-                    type:         AssetType::Monitor,
-                    brand:        $s['monitor_brand'] ?? null,
-                    model:        $this->assetModel($s['monitor_brand'] ?? null, $model),
+                    assetCode: (string) $s['monitor_serial'],
+                    type: AssetType::Monitor,
+                    brand: $s['monitor_brand'] ?? null,
+                    model: $this->assetModel($s['monitor_brand'] ?? null, $model),
                     serialNumber: (string) $s['monitor_serial'],
-                    status:       $this->resolveStatus($s['monitor_notes'] ?? null),
-                    notes:        $this->buildNotes($s['monitor_notes'] ?? null, $isMismatch),
+                    status: $this->resolveStatus($s['monitor_notes'] ?? null),
+                    notes: $this->buildNotes($s['monitor_notes'] ?? null, $isMismatch),
                 );
                 $monitorId = $monitor->id;
             }
@@ -131,20 +132,20 @@ class DemoAssetTrackingSeeder extends Seeder
             if (! empty($s['case_serial'])) {
                 $isMismatch = ($s['sheet_status'] ?? 'normal') === 'mismatch';
                 $case = $this->upsertAsset(
-                    assetCode:    (string) $s['case_serial'],
-                    type:         AssetType::CaseUnit,
-                    brand:        $s['case_brand'] ?? null,
-                    model:        $this->assetModel($s['case_brand'] ?? null, $model),
+                    assetCode: (string) $s['case_serial'],
+                    type: AssetType::CaseUnit,
+                    brand: $s['case_brand'] ?? null,
+                    model: $this->assetModel($s['case_brand'] ?? null, $model),
                     serialNumber: (string) $s['case_serial'],
-                    status:       $this->resolveStatus($s['case_notes'] ?? null),
-                    notes:        $this->buildNotes($s['case_notes'] ?? null, $isMismatch),
+                    status: $this->resolveStatus($s['case_notes'] ?? null),
+                    notes: $this->buildNotes($s['case_notes'] ?? null, $isMismatch),
                 );
                 $caseId = $case->id;
             }
 
             $desk->update([
                 'monitor_asset_id' => $monitorId,
-                'case_asset_id'    => $caseId,
+                'case_asset_id' => $caseId,
             ]);
         }
 
@@ -193,12 +194,12 @@ class DemoAssetTrackingSeeder extends Seeder
         $asset = Asset::query()->firstOrNew(['asset_code' => $assetCode, 'type' => $type]);
 
         $asset->fill([
-            'type'          => $type,
-            'brand'         => $brand,
-            'model'         => $model,
+            'type' => $type,
+            'brand' => $brand,
+            'model' => $model,
             'serial_number' => $serialNumber,
-            'status'        => $status,
-            'notes'         => $notes,
+            'status' => $status,
+            'notes' => $notes,
             'registered_at' => now()->subMonths(6),
         ]);
 

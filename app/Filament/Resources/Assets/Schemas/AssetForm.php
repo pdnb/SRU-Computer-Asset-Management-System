@@ -13,14 +13,16 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class AssetForm
 {
     public static function configure(Schema $schema): Schema
     {
         return $schema
-            ->columns(1)
+            ->columns(3)
             ->components([
                 Section::make('ข้อมูลครุภัณฑ์')
                     ->schema([
@@ -28,7 +30,12 @@ class AssetForm
                             ->label('รหัสครุภัณฑ์')
                             ->required()
                             ->maxLength(100)
-                            ->unique(ignoreRecord: true),
+                            ->unique(
+                                table: Asset::class,
+                                column: 'asset_code',
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn ($rule, Get $get) => $rule->where('type', $get('type'))->whereNull('deleted_at'),
+                            ),
                         Select::make('type')
                             ->label('ประเภท')
                             ->options(EnumOptions::for(AssetType::class))
@@ -60,20 +67,21 @@ class AssetForm
                             ->rows(3)
                             ->columnSpanFull(),
                     ])
-                    ->columns(2),
+                    ->columns(2)
+                    ->columnSpan(2),
                 Section::make('QR Code')
                     ->schema([
                         Placeholder::make('qr_preview')
                             ->label('QR Code ครุภัณฑ์')
-                            ->content(function (?Asset $record): \Illuminate\Support\HtmlString {
+                            ->content(function (?Asset $record): HtmlString {
                                 if (! $record?->qr_token) {
-                                    return new \Illuminate\Support\HtmlString('<span class="text-gray-400">(สร้างอัตโนมัติเมื่อบันทึก)</span>');
+                                    return new HtmlString('<span class="text-gray-400">(สร้างอัตโนมัติเมื่อบันทึก)</span>');
                                 }
 
                                 $svg = QrCodeGenerator::svg(QrCodeGenerator::assetUrl($record->qr_token), 180);
 
-                                return new \Illuminate\Support\HtmlString(
-                                    '<div class="inline-block p-2 bg-white border border-gray-200 rounded-lg">' . $svg . '</div>'
+                                return new HtmlString(
+                                    '<div class="inline-block p-2 bg-white border border-gray-200 rounded-lg">'.$svg.'</div>'
                                 );
                             })
                             ->columnSpanFull(),

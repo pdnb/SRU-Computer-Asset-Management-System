@@ -9,16 +9,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['building_id', 'code', 'name', 'student_desk_count', 'description', 'is_active'])]
+#[Fillable(['building_id', 'code', 'name', 'student_desk_count', 'description', 'is_active', 'ordering'])]
 class Room extends Model
 {
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Room $room): void {
+            if ($room->ordering !== null && $room->ordering > 0) {
+                return;
+            }
+
+            $room->ordering = (int) static::query()
+                ->where('building_id', $room->building_id)
+                ->max('ordering') + 1;
+        });
+    }
 
     protected function casts(): array
     {
         return [
             'student_desk_count' => 'integer',
             'is_active' => 'boolean',
+            'ordering' => 'integer',
         ];
     }
 

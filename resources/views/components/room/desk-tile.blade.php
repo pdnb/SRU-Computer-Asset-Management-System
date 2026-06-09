@@ -17,8 +17,8 @@
         default  => 'bg-slate-300',
     };
     $badgeText = match ($color) {
-        'green'  => 'พร้อมใช้งาน',
-        'yellow' => 'มีปัญหา / รอซ่อม',
+        'green'  => 'พร้อมใช้',
+        'yellow' => 'มีปัญหา',
         'red'    => 'วิกฤต',
         default  => 'ไม่มีครุภัณฑ์',
     };
@@ -46,7 +46,6 @@
     href="{{ route('qr.desk', $desk->qr_token) }}"
     class="group block bg-white rounded-2xl shadow-sm ring-1 {{ $deskRingClass }} {{ $deskAccentBorder }} p-3 overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md"
     title="{{ $desk->displayLabel() }}"
-    target="_blank"
 >
     {{-- Desk header --}}
     <div class="flex items-center justify-between gap-1.5 mb-2.5 pb-2.5 border-b border-slate-100">

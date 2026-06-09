@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "skills": {
+    "starter-kit-upgrade": {
+      "source": "laravel/agent-skills",
+      "ref": "main",
+      "sourceType": "github",
+      "skillPath": "laravel/skills/starter-kit-upgrade/SKILL.md",
+      "computedHash": "84eafa9dd365f27f2d1841a5b4040987c21d833df65abdfe87a5755cd2554229"
+    }
+  }
+}

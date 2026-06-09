@@ -54,7 +54,7 @@ class RoomsTable
                     ->boolean()
                     ->alignCenter(),
             ])
-            ->defaultSort('code')
+            ->defaultSort('ordering')
             ->filters([
                 SelectFilter::make('building_id')
                     ->label('อาคาร')
@@ -79,6 +79,7 @@ class RoomsTable
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->reorderable('ordering');
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Assets\Pages;
 
-use App\Enums\AssetType;
 use App\Filament\Resources\Assets\AssetResource;
 use App\Models\Desk;
 use App\Models\Room;
@@ -74,19 +73,20 @@ class EditAsset extends EditRecord
 
     private function buildMoveSchema(): array
     {
-        $asset  = $this->record;
+        $asset = $this->record;
         $column = $asset->type->deskForeignKey();
 
         return [
             Select::make('room_id')
                 ->label('ห้องปลายทาง')
-                ->options(function () use ($asset): array {
+                ->options(function (): array {
                     $options = ['storage' => 'ถอดออก (คลัง/สำรอง)'];
 
                     $rooms = Room::query()
                         ->where('is_active', true)
                         ->with('building')
-                        ->orderBy('code')
+                        ->orderBy('building_id')
+                        ->orderBy('ordering')
                         ->get();
 
                     foreach ($rooms as $room) {

@@ -12,6 +12,7 @@ enum AssetStatus: string
     case Damaged = 'damaged';
     case Repairing = 'repairing';
     case Spare = 'spare';
+    case AwaitingDisposal = 'awaiting_disposal';
     case Disposed = 'disposed';
 
     public static function labels(): array
@@ -21,6 +22,7 @@ enum AssetStatus: string
             self::Damaged->value => 'ชำรุด (รอซ่อม)',
             self::Repairing->value => 'กำลังซ่อม',
             self::Spare->value => 'สำรอง (ในคลัง)',
+            self::AwaitingDisposal->value => 'รอแทงจำหน่าย',
             self::Disposed->value => 'จำหน่ายออก',
         ];
     }
@@ -30,8 +32,10 @@ enum AssetStatus: string
     {
         return match ($this) {
             self::InService => 'green',
-            self::Damaged, self::Repairing => 'yellow',
+            self::Damaged,
+            self::Repairing => 'yellow',
             self::Spare => 'gray',
+            self::AwaitingDisposal,
             self::Disposed => 'red',
         };
     }

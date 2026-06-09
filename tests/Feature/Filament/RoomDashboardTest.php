@@ -38,44 +38,44 @@ class RoomDashboardTest extends TestCase
     {
         $room = Room::factory()->create(['student_desk_count' => 3]);
 
-        $greenCase    = Asset::factory()->caseUnit()->create(['status' => AssetStatus::InService->value]);
+        $greenCase = Asset::factory()->caseUnit()->create(['status' => AssetStatus::InService->value]);
         $greenMonitor = Asset::factory()->monitor()->create(['status' => AssetStatus::InService->value]);
-        $yellowCase   = Asset::factory()->caseUnit()->create(['status' => AssetStatus::Damaged->value]);
-        $redMonitor   = Asset::factory()->monitor()->create(['status' => AssetStatus::Disposed->value]);
+        $yellowCase = Asset::factory()->caseUnit()->create(['status' => AssetStatus::Damaged->value]);
+        $redMonitor = Asset::factory()->monitor()->create(['status' => AssetStatus::Disposed->value]);
 
         // โต๊ะ 0 — ผู้สอน (เขียว)
         Desk::factory()->create([
-            'room_id'          => $room->id,
-            'desk_number'      => 0,
-            'label'            => 'โต๊ะผู้สอน',
-            'case_asset_id'    => $greenCase->id,
+            'room_id' => $room->id,
+            'desk_number' => 0,
+            'label' => 'โต๊ะผู้สอน',
+            'case_asset_id' => $greenCase->id,
             'monitor_asset_id' => $greenMonitor->id,
-            'is_active'        => true,
+            'is_active' => true,
         ]);
 
         // โต๊ะ 1 — เหลือง
         Desk::factory()->create([
-            'room_id'          => $room->id,
-            'desk_number'      => 1,
-            'case_asset_id'    => $yellowCase->id,
+            'room_id' => $room->id,
+            'desk_number' => 1,
+            'case_asset_id' => $yellowCase->id,
             'monitor_asset_id' => null,
-            'is_active'        => true,
+            'is_active' => true,
         ]);
 
         // โต๊ะ 2 — แดง
         Desk::factory()->create([
-            'room_id'          => $room->id,
-            'desk_number'      => 2,
-            'case_asset_id'    => null,
+            'room_id' => $room->id,
+            'desk_number' => 2,
+            'case_asset_id' => null,
             'monitor_asset_id' => $redMonitor->id,
-            'is_active'        => true,
+            'is_active' => true,
         ]);
 
         // โต๊ะ 3 — เทา (ว่าง)
         Desk::factory()->create([
-            'room_id'     => $room->id,
+            'room_id' => $room->id,
             'desk_number' => 3,
-            'is_active'   => true,
+            'is_active' => true,
         ]);
 
         return $room;
@@ -86,7 +86,7 @@ class RoomDashboardTest extends TestCase
     public function test_admin_can_access_room_dashboard(): void
     {
         $admin = $this->makeAdmin();
-        $room  = $this->makeRoomWithDesks();
+        $room = $this->makeRoomWithDesks();
 
         $this->actingAs($admin)
             ->get("/admin/rooms/{$room->id}/dashboard")
@@ -96,7 +96,7 @@ class RoomDashboardTest extends TestCase
     public function test_staff_cannot_access_filament_panel(): void
     {
         $staff = $this->makeStaff();
-        $room  = $this->makeRoomWithDesks();
+        $room = $this->makeRoomWithDesks();
 
         $this->actingAs($staff)
             ->get("/admin/rooms/{$room->id}/dashboard")
@@ -134,7 +134,7 @@ class RoomDashboardTest extends TestCase
 
     public function test_grid_layout_separates_instructor_and_students(): void
     {
-        $room   = $this->makeRoomWithDesks();
+        $room = $this->makeRoomWithDesks();
         $layout = RoomDeskGridLayout::forRoom($room);
 
         $this->assertNotNull($layout['instructor']);
@@ -145,17 +145,55 @@ class RoomDashboardTest extends TestCase
 
     public function test_summary_counts_are_correct(): void
     {
-        $room   = $this->makeRoomWithDesks();
+        $room = $this->makeRoomWithDesks();
         $layout = RoomDeskGridLayout::forRoom($room);
 
         $all = collect([$layout['instructor']])->merge($layout['students'])->filter()->values();
         $summary = RoomDeskGridLayout::summaryCounts($all);
 
-        // โต๊ะ 0: green, โต๊ะ 1: yellow, โต๊ะ 2: red, โต๊ะ 3: gray
+        // โต๊ะ 0: green, โต๊ะ 1–3: red (ครุภัณฑ์ไม่ครบ 2 ชิ้น)
         $this->assertSame(1, $summary['green']);
-        $this->assertSame(1, $summary['yellow']);
-        $this->assertSame(1, $summary['red']);
-        $this->assertSame(1, $summary['gray']);
+        $this->assertSame(0, $summary['yellow']);
+        $this->assertSame(3, $summary['red']);
+        $this->assertSame(0, $summary['gray']);
+    }
+
+    public function test_incomplete_desk_with_healthy_asset_is_critical(): void
+    {
+        $room = Room::factory()->create(['student_desk_count' => 1]);
+
+        $greenCase = Asset::factory()->caseUnit()->create(['status' => AssetStatus::InService->value]);
+
+        $desk = Desk::factory()->create([
+            'room_id' => $room->id,
+            'desk_number' => 1,
+            'case_asset_id' => $greenCase->id,
+            'is_active' => true,
+        ]);
+
+        $desk->load(['caseAsset', 'monitorAsset']);
+
+        $this->assertSame('red', $desk->aggregateTrafficLightColor());
+    }
+
+    public function test_complete_desk_with_both_assets_in_service_is_green(): void
+    {
+        $room = Room::factory()->create(['student_desk_count' => 1]);
+
+        $greenCase = Asset::factory()->caseUnit()->create(['status' => AssetStatus::InService->value]);
+        $greenMonitor = Asset::factory()->monitor()->create(['status' => AssetStatus::InService->value]);
+
+        $desk = Desk::factory()->create([
+            'room_id' => $room->id,
+            'desk_number' => 1,
+            'case_asset_id' => $greenCase->id,
+            'monitor_asset_id' => $greenMonitor->id,
+            'is_active' => true,
+        ]);
+
+        $desk->load(['caseAsset', 'monitorAsset']);
+
+        $this->assertSame('green', $desk->aggregateTrafficLightColor());
     }
 
     public function test_chunk_students_respects_column_constant(): void
@@ -165,7 +203,7 @@ class RoomDashboardTest extends TestCase
             Desk::factory()->create(['room_id' => $room->id, 'desk_number' => $i, 'is_active' => true]);
         }
 
-        $layout  = RoomDeskGridLayout::forRoom($room);
+        $layout = RoomDeskGridLayout::forRoom($room);
         $chunked = RoomDeskGridLayout::chunkStudents($layout['students']);
 
         // 12 โต๊ะ / 5 = 3 แถว (แถวสุดท้าย 2 โต๊ะ)
@@ -178,7 +216,7 @@ class RoomDashboardTest extends TestCase
     public function test_dashboard_renders_desk_numbers_in_html(): void
     {
         $admin = $this->makeAdmin();
-        $room  = $this->makeRoomWithDesks();
+        $room = $this->makeRoomWithDesks();
 
         $html = $this->actingAs($admin)
             ->get("/admin/rooms/{$room->id}/dashboard")

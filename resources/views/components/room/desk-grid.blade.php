@@ -22,7 +22,7 @@
             <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400 mb-2">โต๊ะผู้เรียน</p>
             <div class="space-y-2">
                 @foreach ($rows as $row)
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-2">
                         @foreach ($row as $desk)
                             <x-room.desk-tile :desk="$desk" />
                         @endforeach

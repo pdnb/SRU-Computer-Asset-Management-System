@@ -21,10 +21,11 @@ class MoveAsset
         ?Desk $toDesk,
         string $reason,
         User $movedBy,
+        ?int $movementRequestId = null,
     ): AssetMovement {
-        return DB::transaction(function () use ($asset, $toDesk, $reason, $movedBy) {
+        return DB::transaction(function () use ($asset, $toDesk, $reason, $movedBy, $movementRequestId) {
             $fromDesk = $asset->currentDesk();
-            $column   = $asset->type->deskForeignKey(); // 'case_asset_id' | 'monitor_asset_id'
+            $column = $asset->type->deskForeignKey(); // 'case_asset_id' | 'monitor_asset_id'
 
             if ($toDesk) {
                 $toDesk->refresh();
@@ -46,13 +47,13 @@ class MoveAsset
             }
 
             return AssetMovement::create([
-                'asset_id'            => $asset->id,
-                'from_desk_id'        => $fromDesk?->id,
-                'to_desk_id'          => $toDesk?->id,
-                'reason'              => $reason,
-                'moved_by'            => $movedBy->id,
-                'movement_request_id' => null,
-                'moved_at'            => now(),
+                'asset_id' => $asset->id,
+                'from_desk_id' => $fromDesk?->id,
+                'to_desk_id' => $toDesk?->id,
+                'reason' => $reason,
+                'moved_by' => $movedBy->id,
+                'movement_request_id' => $movementRequestId,
+                'moved_at' => now(),
             ]);
         });
     }

@@ -21,7 +21,7 @@ new class extends Component
                 ->orderBy('name')
                 ->first()
                 ?->activeRooms
-                ->sortBy('name')
+                ->sortBy('ordering')
                 ->first();
 
             $this->selectedRoomId = $first?->id;
@@ -39,7 +39,7 @@ new class extends Component
         $buildings->each(function (Building $building) {
             $building->setRelation(
                 'activeRooms',
-                $building->activeRooms->sortBy('name')->values()
+                $building->activeRooms->sortBy('ordering')->values()
             );
         });
 

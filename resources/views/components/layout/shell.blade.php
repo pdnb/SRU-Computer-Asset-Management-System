@@ -59,6 +59,7 @@
                                 {{ $selectedRoomId == $room->id
                                     ? 'bg-blue-50 text-blue-700 font-medium'
                                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                            data-ordering="{{ $room->ordering }}"
                         >
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

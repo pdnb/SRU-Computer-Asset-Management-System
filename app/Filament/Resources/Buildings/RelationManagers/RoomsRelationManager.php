@@ -65,6 +65,8 @@ class RoomsRelationManager extends RelationManager
                     ->boolean()
                     ->alignCenter(),
             ])
+            ->defaultSort('ordering')
+            ->reorderable('ordering')
             ->filters([
                 TernaryFilter::make('is_active')
                     ->label('เปิดใช้งาน'),
