@@ -57,6 +57,9 @@ class AssetsTable
 
                         return "{$desk->room->building->code}/{$desk->room->code} โต๊ะ {$desk->desk_number}";
                     }),
+                TextColumn::make('notes')
+                    ->label('หมายเหตุ')
+                    ->limit(50),
                 TextColumn::make('status')
                     ->label('สถานะ')
                     ->badge()
