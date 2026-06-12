@@ -1,4 +1,4 @@
-@props(['desk'])
+@props(['desk', 'static' => false])
 
 @php
     $color = $desk->aggregateTrafficLightColor();
@@ -42,11 +42,22 @@
     ];
 @endphp
 
+@php
+    $tileClass = 'block bg-white rounded-2xl shadow-sm ring-1 ' . $deskRingClass . ' ' . $deskAccentBorder . ' p-3 overflow-hidden';
+    if (! $static) {
+        $tileClass .= ' group transition hover:-translate-y-0.5 hover:shadow-md';
+    }
+@endphp
+
+@if ($static)
+<div class="{{ $tileClass }}" title="{{ $desk->displayLabel() }}">
+@else
 <a
     href="{{ route('qr.desk', $desk->qr_token) }}"
-    class="group block bg-white rounded-2xl shadow-sm ring-1 {{ $deskRingClass }} {{ $deskAccentBorder }} p-3 overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md"
+    class="{{ $tileClass }}"
     title="{{ $desk->displayLabel() }}"
 >
+@endif
     {{-- Desk header --}}
     <div class="flex items-center justify-between gap-1.5 mb-2.5 pb-2.5 border-b border-slate-100">
         <span class="font-bold tracking-tight text-slate-900 truncate">
@@ -99,4 +110,8 @@
             </div>
         @endforeach
     </div>
+@if ($static)
+</div>
+@else
 </a>
+@endif

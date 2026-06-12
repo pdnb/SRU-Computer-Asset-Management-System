@@ -158,6 +158,24 @@ class RoomDashboardTest extends TestCase
         $this->assertSame(0, $summary['gray']);
     }
 
+    public function test_asset_slot_summary_counts_are_correct(): void
+    {
+        $room = $this->makeRoomWithDesks();
+        $layout = RoomDeskGridLayout::forRoom($room);
+
+        $all = collect([$layout['instructor']])->merge($layout['students'])->filter()->values();
+        $slotCounts = RoomDeskGridLayout::assetSlotSummaryCounts($all);
+
+        $this->assertSame(
+            ['green' => 1, 'yellow' => 1, 'red' => 0, 'gray' => 2],
+            $slotCounts['case'],
+        );
+        $this->assertSame(
+            ['green' => 1, 'yellow' => 0, 'red' => 1, 'gray' => 2],
+            $slotCounts['monitor'],
+        );
+    }
+
     public function test_incomplete_desk_with_healthy_asset_is_critical(): void
     {
         $room = Room::factory()->create(['student_desk_count' => 1]);

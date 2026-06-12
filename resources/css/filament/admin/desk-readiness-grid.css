@@ -1,0 +1,261 @@
+.drg {
+    --drg-muted: #94a3b8;
+    --drg-text: #0f172a;
+    --drg-text-secondary: #475569;
+    --drg-text-faint: #94a3b8;
+    --drg-tile-bg: #ffffff;
+    --drg-divider: #f1f5f9;
+    --drg-green-bg: #ecfdf5;
+    --drg-green-text: #047857;
+    --drg-green-ring: #a7f3d0;
+    --drg-green-accent: #34d399;
+    --drg-green-dot: #10b981;
+    --drg-yellow-bg: #fffbeb;
+    --drg-yellow-text: #b45309;
+    --drg-yellow-ring: #fde68a;
+    --drg-yellow-accent: #fbbf24;
+    --drg-yellow-dot: #f59e0b;
+    --drg-red-bg: #fef2f2;
+    --drg-red-text: #b91c1c;
+    --drg-red-ring: #fecaca;
+    --drg-red-accent: #f87171;
+    --drg-red-dot: #ef4444;
+    --drg-gray-bg: #f8fafc;
+    --drg-gray-text: #475569;
+    --drg-gray-ring: #e2e8f0;
+    --drg-gray-accent: #e2e8f0;
+    --drg-gray-dot: #cbd5e1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.dark .drg {
+    --drg-muted: #64748b;
+    --drg-text: #f8fafc;
+    --drg-text-secondary: #cbd5e1;
+    --drg-text-faint: #64748b;
+    --drg-tile-bg: rgb(255 255 255 / 0.04);
+    --drg-divider: rgb(255 255 255 / 0.08);
+    --drg-green-bg: rgb(16 185 129 / 0.12);
+    --drg-green-text: #6ee7b7;
+    --drg-green-ring: rgb(16 185 129 / 0.25);
+    --drg-yellow-bg: rgb(245 158 11 / 0.12);
+    --drg-yellow-text: #fcd34d;
+    --drg-yellow-ring: rgb(245 158 11 / 0.25);
+    --drg-red-bg: rgb(239 68 68 / 0.12);
+    --drg-red-text: #fca5a5;
+    --drg-red-ring: rgb(239 68 68 / 0.25);
+    --drg-gray-bg: rgb(148 163 184 / 0.1);
+    --drg-gray-text: #94a3b8;
+    --drg-gray-ring: rgb(148 163 184 / 0.2);
+}
+
+.drg__section-label {
+    margin: 0 0 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--drg-muted);
+}
+
+.drg__instructor-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+.drg__instructor-wrap .drg__tile {
+    width: 100%;
+    max-width: 18rem;
+}
+
+.drg__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.drg__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+    .drg__row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .drg__row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.drg__tile {
+    overflow: hidden;
+    border: 1px solid var(--drg-tile-border, var(--drg-gray-ring));
+    border-top-width: 2px;
+    border-radius: 1rem;
+    background: var(--drg-tile-bg);
+    padding: 0.75rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+.drg__tile--green {
+    border-color: var(--drg-green-ring);
+    border-top-color: var(--drg-green-accent);
+}
+
+.drg__tile--yellow {
+    border-color: var(--drg-yellow-ring);
+    border-top-color: var(--drg-yellow-accent);
+}
+
+.drg__tile--red {
+    border-color: var(--drg-red-ring);
+    border-top-color: var(--drg-red-accent);
+}
+
+.drg__tile--gray {
+    border-color: var(--drg-gray-ring);
+    border-top-color: var(--drg-gray-accent);
+}
+
+.drg__tile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--drg-divider);
+}
+
+.drg__tile-number {
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--drg-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drg__badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 6.5rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.drg__tile--green .drg__badge {
+    background: var(--drg-green-bg);
+    color: var(--drg-green-text);
+    box-shadow: inset 0 0 0 1px var(--drg-green-ring);
+}
+
+.drg__tile--yellow .drg__badge {
+    background: var(--drg-yellow-bg);
+    color: var(--drg-yellow-text);
+    box-shadow: inset 0 0 0 1px var(--drg-yellow-ring);
+}
+
+.drg__tile--red .drg__badge {
+    background: var(--drg-red-bg);
+    color: var(--drg-red-text);
+    box-shadow: inset 0 0 0 1px var(--drg-red-ring);
+}
+
+.drg__tile--gray .drg__badge {
+    background: var(--drg-gray-bg);
+    color: var(--drg-gray-text);
+    box-shadow: inset 0 0 0 1px var(--drg-gray-ring);
+}
+
+.drg__badge-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+}
+
+.drg__tile--green .drg__badge-dot { background: var(--drg-green-dot); }
+.drg__tile--yellow .drg__badge-dot { background: var(--drg-yellow-dot); }
+.drg__tile--red .drg__badge-dot { background: var(--drg-red-dot); }
+.drg__tile--gray .drg__badge-dot { background: var(--drg-gray-dot); }
+
+.drg__badge-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drg__slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.drg__slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+}
+
+.drg__slot-label {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--drg-text-secondary);
+}
+
+.drg__slot-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+    max-width: 4.5rem;
+    font-size: 0.625rem;
+    color: var(--drg-text-secondary);
+}
+
+.drg__slot-status--empty {
+    color: var(--drg-text-faint);
+}
+
+.drg__slot-dot {
+    width: 0.25rem;
+    height: 0.25rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+}
+
+.drg__slot-dot--green { background: var(--drg-green-dot); }
+.drg__slot-dot--yellow { background: var(--drg-yellow-dot); }
+.drg__slot-dot--red { background: var(--drg-red-dot); }
+.drg__slot-dot--gray { background: var(--drg-gray-dot); }
+
+.drg__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 1rem;
+    color: var(--drg-muted);
+    font-size: 0.875rem;
+}

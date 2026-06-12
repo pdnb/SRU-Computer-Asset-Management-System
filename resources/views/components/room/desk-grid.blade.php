@@ -1,6 +1,7 @@
 @props([
     'instructor' => null,
     'rows' => collect(),   //  Collection<Collection<Desk>> จาก chunkStudents()
+    'static' => false,
 ])
 
 <div class="space-y-6">
@@ -10,7 +11,7 @@
             <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400 mb-2">โต๊ะผู้สอน</p>
             <div class="flex justify-center">
                 <div class="w-full max-w-xs">
-                    <x-room.desk-tile :desk="$instructor" />
+                    <x-room.desk-tile :desk="$instructor" :static="$static" />
                 </div>
             </div>
         </div>
@@ -24,7 +25,7 @@
                 @foreach ($rows as $row)
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-2">
                         @foreach ($row as $desk)
-                            <x-room.desk-tile :desk="$desk" />
+                            <x-room.desk-tile :desk="$desk" :static="$static" />
                         @endforeach
                     </div>
                 @endforeach

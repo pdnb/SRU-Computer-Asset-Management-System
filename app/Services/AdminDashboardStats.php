@@ -19,26 +19,7 @@ class AdminDashboardStats
      */
     public static function campusDeskCounts(): array
     {
-        $counts = ['green' => 0, 'yellow' => 0, 'red' => 0, 'gray' => 0];
-
-        static::activeRoomsWithDesks()->each(function (Room $room) use (&$counts): void {
-            $roomCounts = RoomDeskGridLayout::summaryCounts($room->activeDesks);
-
-            foreach ($roomCounts as $color => $count) {
-                $counts[$color] += $count;
-            }
-        });
-
-        $total = array_sum($counts);
-        $readinessPercent = $total > 0
-            ? round(($counts['green'] / $total) * 100, 1)
-            : 0.0;
-
-        return [
-            ...$counts,
-            'total' => $total,
-            'readinessPercent' => $readinessPercent,
-        ];
+        return (new DeskReadinessReportService)->deskCounts();
     }
 
     /**
@@ -118,29 +99,9 @@ class AdminDashboardStats
      */
     public static function roomsNeedingAttention(int $limit = 10): Collection
     {
-        return static::activeRoomsWithDesks()
-            ->map(function (Room $room): Room {
-                $counts = RoomDeskGridLayout::summaryCounts($room->activeDesks);
-                $room->setAttribute('desk_counts', $counts);
-                $room->setAttribute('attention_score', ($counts['red'] * 100) + $counts['yellow']);
-
-                return $room;
-            })
+        return (new DeskReadinessReportService)->rooms()
             ->filter(fn (Room $room): bool => $room->attention_score > 0)
-            ->sortByDesc('attention_score')
             ->take($limit)
             ->values();
-    }
-
-    /**
-     * @return Collection<int, Room>
-     */
-    private static function activeRoomsWithDesks(): Collection
-    {
-        return Room::query()
-            ->where('is_active', true)
-            ->with(['building', 'activeDesks.caseAsset', 'activeDesks.monitorAsset'])
-            ->orderBy('ordering')
-            ->get();
     }
 }

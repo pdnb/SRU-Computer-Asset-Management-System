@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticateUsingPasskeyController;
 use App\Http\Controllers\Auth\UAppAuthController;
 use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
 use App\Livewire\Auth\PasskeySettingsPage;
@@ -54,6 +55,11 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
 | Print routes (auth + Admin/Staff)
 |--------------------------------------------------------------------------
 */
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/reports/desk-readiness/pdf', [ReportExportController::class, 'deskReadiness'])
+        ->name('admin.reports.desk-readiness.pdf');
+});
 
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/print/desk/{desk}', [QrPrintController::class, 'desk'])->name('qr.print.desk');

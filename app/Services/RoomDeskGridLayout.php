@@ -47,6 +47,32 @@ class RoomDeskGridLayout
     }
 
     /**
+     * สรุปจำนวนช่องเคส/หน้าจอแต่ละสี (green/yellow/red/gray) แยกตามประเภท
+     *
+     * @param  Collection<int, Desk>  $desks
+     * @return array{
+     *     case: array{green: int, yellow: int, red: int, gray: int},
+     *     monitor: array{green: int, yellow: int, red: int, gray: int},
+     * }
+     */
+    public static function assetSlotSummaryCounts(Collection $desks): array
+    {
+        $counts = [
+            'case' => ['green' => 0, 'yellow' => 0, 'red' => 0, 'gray' => 0],
+            'monitor' => ['green' => 0, 'yellow' => 0, 'red' => 0, 'gray' => 0],
+        ];
+
+        foreach ($desks as $desk) {
+            foreach (['case' => $desk->caseAsset, 'monitor' => $desk->monitorAsset] as $slot => $asset) {
+                $color = $asset ? $asset->status->trafficLightColor() : 'gray';
+                $counts[$slot][$color]++;
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
      * แบ่งโต๊ะผู้เรียนเป็น rows สำหรับ rendering
      *
      * @param  Collection<int, Desk>  $students
