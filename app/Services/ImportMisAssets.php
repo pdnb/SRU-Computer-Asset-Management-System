@@ -2,18 +2,28 @@
 
 namespace App\Services;
 
+use App\Data\ImportMisPreviewRow;
 use App\Data\MisAssetSplitConfig;
 use App\Data\MisImportFilters;
 use App\Enums\AssetStatus;
 use App\Enums\AssetType;
+use App\Enums\ImportMisPreviewAction;
 use App\Models\Asset;
 use App\Models\MisAsset;
-use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 
 class ImportMisAssets
 {
+    public function __construct(
+        private ?MisFieldMapper $fieldMapper = null,
+    ) {}
+
+    private function fieldMapper(): MisFieldMapper
+    {
+        return $this->fieldMapper ??= MisFieldMapper::fromConfig();
+    }
+
     // ------------------------------------------------------------------
     // Public API
     // ------------------------------------------------------------------
@@ -21,78 +31,34 @@ class ImportMisAssets
     public function preview(MisImportFilters $filters, MisAssetSplitConfig $split): ImportMisAssetsPreview
     {
         if (! $filters->hasAnyFilter()) {
-            return new ImportMisAssetsPreview(
-                rows_matched: 0,
-                case_count: 0,
-                monitor_count: 0,
-                skipped_count: 0,
-                skipped_samples: [],
-                no_filter: true,
-            );
+            return ImportMisAssetsPreview::empty(no_filter: true);
         }
 
-        $caseCount = 0;
-        $monitorCount = 0;
-        $skippedCount = 0;
-        $caseSamples = [];
-        $monitorSamples = [];
-        $skippedSamples = [];
+        /** @var list<ImportMisPreviewRow> $rows */
+        $rows = [];
+        $sourceRowsCount = 0;
 
         try {
             MisAsset::forImport($filters)->chunkById(
                 config('mis_import.chunk_size', 200),
-                function ($rows) use ($split, &$caseCount, &$monitorCount, &$skippedCount, &$caseSamples, &$monitorSamples, &$skippedSamples) {
-                    foreach ($rows as $row) {
-                        [$targets, $reason] = $this->resolveTargets($row, $split);
+                function ($misRows) use ($split, $filters, &$rows, &$sourceRowsCount) {
+                    $existingByKey = $this->indexExistingAssets($misRows);
 
-                        foreach ($targets as $type) {
-                            if ($type === AssetType::CaseUnit) {
-                                $caseCount++;
-                                if (count($caseSamples) < 5) {
-                                    $caseSamples[] = $this->sampleRow($row);
-                                }
-                            } else {
-                                $monitorCount++;
-                                if (count($monitorSamples) < 5) {
-                                    $monitorSamples[] = $this->sampleRow($row);
-                                }
-                            }
-                        }
-
-                        if (empty($targets)) {
-                            $skippedCount++;
-                            if (count($skippedSamples) < 5) {
-                                $skippedSamples[] = [
-                                    'assetid' => $row->assetid,
-                                    'assetcode' => $row->assetcode,
-                                    'assetname' => $row->assetname,
-                                    'reason' => $reason,
-                                ];
-                            }
-                        }
+                    foreach ($misRows as $row) {
+                        $sourceRowsCount++;
+                        array_push(
+                            $rows,
+                            ...$this->buildPreviewEntries($row, $split, $filters, $existingByKey),
+                        );
                     }
                 },
                 'assetid',
             );
         } catch (\Exception $e) {
-            return new ImportMisAssetsPreview(
-                rows_matched: 0,
-                case_count: 0,
-                monitor_count: 0,
-                skipped_count: 0,
-                connection_error: $e->getMessage(),
-            );
+            return ImportMisAssetsPreview::empty(connection_error: $e->getMessage());
         }
 
-        return new ImportMisAssetsPreview(
-            rows_matched: $caseCount + $monitorCount + $skippedCount,
-            case_count: $caseCount,
-            monitor_count: $monitorCount,
-            skipped_count: $skippedCount,
-            case_samples: $caseSamples,
-            monitor_samples: $monitorSamples,
-            skipped_samples: $skippedSamples,
-        );
+        return ImportMisAssetsPreview::fromRows($rows, $sourceRowsCount);
     }
 
     public function import(MisImportFilters $filters, MisAssetSplitConfig $split): ImportMisAssetsResult
@@ -113,6 +79,7 @@ class ImportMisAssets
 
                         if (empty($targets)) {
                             $skipped++;
+
                             continue;
                         }
 
@@ -126,6 +93,7 @@ class ImportMisAssets
 
                                 if ($exists) {
                                     $skipped++;
+
                                     continue;
                                 }
                             }
@@ -136,6 +104,7 @@ class ImportMisAssets
                                 if ($assetCode === null) {
                                     $errors[] = "assetid {$row->assetid}: assetcode ว่าง ข้าม";
                                     $skipped++;
+
                                     continue;
                                 }
 
@@ -144,11 +113,10 @@ class ImportMisAssets
                                     ->where('type', $type)
                                     ->first();
 
-                                $fields = $this->mapFields($row, $type, $assetCode, $filters);
+                                $isUpdate = $existing !== null;
+                                $fields = $this->mapFields($row, $type, $assetCode, $filters, $isUpdate);
 
                                 if ($existing) {
-                                    // ไม่ overwrite qr_token ของ record เดิม
-                                    unset($fields['qr_token']);
                                     $existing->fill($fields)->save();
                                     $updated++;
                                 } else {
@@ -205,7 +173,9 @@ class ImportMisAssets
 
     private function resolveTargetsPair(MisAsset $row): array
     {
-        if (empty(trim((string) $row->assetcode))) {
+        $code = $this->fieldMapper()->resolve($row, 'asset_code');
+
+        if ($code === null || $code === '') {
             return [[], 'assetcode ว่าง'];
         }
 
@@ -273,18 +243,13 @@ class ImportMisAssets
 
     private function resolveAssetCode(MisAsset $row, AssetType $type, MisAssetSplitConfig $split): ?string
     {
-        $codeColumn = config('mis_import.asset_code_column', 'assetcode');
-        $fallback = config('mis_import.asset_code_fallback', 'assetcodeold1');
+        $code = $this->fieldMapper()->resolve($row, 'asset_code');
 
-        $code = trim((string) ($row->$codeColumn ?? ''));
-
-        if ($code === '') {
-            $code = trim((string) ($row->$fallback ?? ''));
-        }
-
-        if ($code === '') {
+        if ($code === null || $code === '') {
             return null;
         }
+
+        $code = (string) $code;
 
         // โหมด pair: ต่อ suffix ถ้า unique constraint ชน
         if ($split->mode === 'pair') {
@@ -306,209 +271,163 @@ class ImportMisAssets
         return $code;
     }
 
-    private function mapFields(MisAsset $row, AssetType $type, string $assetCode, MisImportFilters $filters): array
-    {
-        $registeredAt = ! empty($row->receivedate)
-            ? Carbon::parse($row->receivedate)
-            : null;
+    private function mapFields(
+        MisAsset $row,
+        AssetType $type,
+        string $assetCode,
+        MisImportFilters $filters,
+        bool $isUpdate = false,
+    ): array {
+        $mapper = $this->fieldMapper();
 
-        $notesParts = array_filter([
-            $row->assetname ? 'ชื่อ: '.(string) $row->assetname : null,
-            $row->location_t ? 'สถานที่: '.(string) $row->location_t : null,
-            $row->remark ? 'หมายเหตุ: '.(string) $row->remark : null,
-        ]);
-        $notes = $notesParts ? implode(' | ', $notesParts) : null;
-
-        return [
+        $fields = [
             'asset_code' => $assetCode,
-            'brand' => $this->extractBrand($row),
-            'model' => $this->extractModel($row),
-            'serial_number' => null,
-            'status' => $filters->default_status,
-            'notes' => $notes,
-            'registered_at' => $registeredAt,
-            'disposed_at' => $filters->default_status === AssetStatus::Disposed
+            'brand' => $mapper->resolve($row, 'brand'),
+            'model' => $mapper->resolve($row, 'model'),
+            'serial_number' => $mapper->resolve($row, 'serial_number'),
+            'notes' => $mapper->resolve($row, 'notes'),
+            'registered_at' => $mapper->resolve($row, 'registered_at'),
+        ];
+
+        if (! $isUpdate) {
+            $fields['status'] = $filters->default_status;
+            $fields['disposed_at'] = $filters->default_status === AssetStatus::Disposed
                 ? now()
-                : null,
-            'qr_token' => (string) Str::uuid(),
-        ];
+                : null;
+            $fields['qr_token'] = (string) Str::uuid();
+        }
+
+        return $fields;
     }
 
-    private function sampleRow(MisAsset $row): array
-    {
-        return [
-            'assetid' => $row->assetid,
-            'assetcode' => $row->assetcode,
-            'assetname' => $row->assetname,
-            'brand' => $this->extractBrand($row) ?? '',
-            'model' => $this->extractModel($row) ?? '',
-        ];
+    /**
+     * @param  array<string, Asset>  $existingByKey
+     * @return list<ImportMisPreviewRow>
+     */
+    private function buildPreviewEntries(
+        MisAsset $row,
+        MisAssetSplitConfig $split,
+        MisImportFilters $filters,
+        array $existingByKey,
+    ): array {
+        [$targets, $reason] = $this->resolveTargets($row, $split);
+
+        if ($targets === []) {
+            return [
+                new ImportMisPreviewRow(
+                    assetid: $row->assetid,
+                    assetcode: $row->assetcode,
+                    assetname: $row->assetname,
+                    type: null,
+                    mapped_asset_code: null,
+                    brand: null,
+                    model: null,
+                    serial_number: null,
+                    action: ImportMisPreviewAction::Skip,
+                    reason: $reason,
+                ),
+            ];
+        }
+
+        $entries = [];
+
+        foreach ($targets as $type) {
+            $existing = $existingByKey[$this->existingAssetKey($row->assetid, $type)] ?? null;
+
+            if (! $filters->update_existing && $existing !== null) {
+                $entries[] = $this->makePreviewRow(
+                    $row,
+                    $type,
+                    mappedAssetCode: null,
+                    action: ImportMisPreviewAction::Skip,
+                    reason: 'มีอยู่แล้ว — ไม่อัปเดต',
+                );
+
+                continue;
+            }
+
+            $assetCode = $this->resolveAssetCode($row, $type, $split);
+
+            if ($assetCode === null) {
+                $entries[] = $this->makePreviewRow(
+                    $row,
+                    $type,
+                    mappedAssetCode: null,
+                    action: ImportMisPreviewAction::Skip,
+                    reason: 'assetcode ว่าง',
+                );
+
+                continue;
+            }
+
+            $isUpdate = $existing !== null;
+            $fields = $this->mapFields($row, $type, $assetCode, $filters, $isUpdate);
+
+            $entries[] = $this->makePreviewRow(
+                $row,
+                $type,
+                mappedAssetCode: $assetCode,
+                action: $isUpdate ? ImportMisPreviewAction::Update : ImportMisPreviewAction::Create,
+                reason: null,
+                brand: $fields['brand'],
+                model: $fields['model'],
+                serialNumber: $fields['serial_number'],
+            );
+        }
+
+        return $entries;
     }
 
-    private function extractBrand(MisAsset $row): ?string
-    {
-        $name = trim((string) ($row->materialname ?? ''));
-
-        return $name !== '' ? $name : null;
+    private function makePreviewRow(
+        MisAsset $row,
+        AssetType $type,
+        ?string $mappedAssetCode,
+        ImportMisPreviewAction $action,
+        ?string $reason,
+        ?string $brand = null,
+        ?string $model = null,
+        ?string $serialNumber = null,
+    ): ImportMisPreviewRow {
+        return new ImportMisPreviewRow(
+            assetid: $row->assetid,
+            assetcode: $row->assetcode,
+            assetname: $row->assetname,
+            type: $type,
+            mapped_asset_code: $mappedAssetCode,
+            brand: $brand,
+            model: $model,
+            serial_number: $serialNumber,
+            action: $action,
+            reason: $reason,
+        );
     }
 
-    private function extractModel(MisAsset $row): ?string
+    /**
+     * @return array<string, Asset>
+     */
+    private function indexExistingAssets(iterable $misRows): array
     {
-        $spec = trim((string) ($row->spec ?? ''));
-        if ($spec !== '') {
-            return $spec;
+        $ids = [];
+
+        foreach ($misRows as $row) {
+            if ($row->assetid !== null && $row->assetid !== '') {
+                $ids[(string) $row->assetid] = $row->assetid;
+            }
         }
 
-        $name = trim((string) ($row->assetname ?? ''));
+        if ($ids === []) {
+            return [];
+        }
 
-        return $name !== '' ? $name : null;
-    }
-}
-
-// ------------------------------------------------------------------
-// Value objects (result + preview)
-// ------------------------------------------------------------------
-
-readonly class ImportMisAssetsPreview
-{
-    public function __construct(
-        public int $rows_matched,
-        public int $case_count,
-        public int $monitor_count,
-        public int $skipped_count,
-        /** @var array<array{assetid:mixed, assetcode:mixed, assetname:mixed, brand:mixed, model:mixed}> */
-        public array $case_samples = [],
-        /** @var array<array{assetid:mixed, assetcode:mixed, assetname:mixed, brand:mixed, model:mixed}> */
-        public array $monitor_samples = [],
-        /** @var array<array{assetid:mixed, assetcode:mixed, assetname:mixed, reason:string}> */
-        public array $skipped_samples = [],
-        public ?string $connection_error = null,
-        public bool $no_filter = false,
-    ) {}
-
-    public function hasError(): bool
-    {
-        return $this->connection_error !== null;
+        return Asset::withTrashed()
+            ->whereIn('mis_asset_id', array_values($ids))
+            ->get()
+            ->keyBy(fn (Asset $asset): string => $this->existingAssetKey($asset->mis_asset_id, $asset->type))
+            ->all();
     }
 
-    public function summaryText(): string
+    private function existingAssetKey(int|string $misAssetId, AssetType $type): string
     {
-        if ($this->no_filter) {
-            return 'กรุณาระบุตัวกรองอย่างน้อย 1 ตัว (รหัสครุภัณฑ์, หน่วยงาน, กลุ่มวัสดุ, ช่วงวันรับ หรือสถานะ) ก่อนดูตัวอย่าง';
-        }
-
-        if ($this->hasError()) {
-            return 'ไม่สามารถเชื่อมต่อฐานข้อมูล PROMIS';
-        }
-
-        return "พบ {$this->rows_matched} แถว → เคส {$this->case_count}, จอ {$this->monitor_count}, ข้าม {$this->skipped_count}";
-    }
-
-    public function toHtml(): string
-    {
-        if ($this->no_filter) {
-            return '<p class="text-sm text-gray-500 italic">'
-                .'กรุณาระบุตัวกรองอย่างน้อย 1 ตัว เพื่อดูตัวอย่างข้อมูล</p>';
-        }
-
-        if ($this->hasError()) {
-            return '<p class="text-sm text-red-600">⚠ '
-                .e($this->connection_error).'</p>';
-        }
-
-        $html = '<div class="space-y-4 text-sm">';
-
-        // ── สรุปจำนวน ──────────────────────────────────────────────────────
-        $html .= '<p class="font-medium text-gray-700">'
-            ."พบ <strong>{$this->rows_matched}</strong> แถว → "
-            ."เคส <strong class=\"text-blue-600\">{$this->case_count}</strong>, "
-            ."จอ <strong class=\"text-indigo-600\">{$this->monitor_count}</strong>, "
-            ."ข้าม <strong class=\"text-gray-400\">{$this->skipped_count}</strong></p>";
-
-        /*
-        // ── ตัวอย่างเคส ────────────────────────────────────────────────────
-        if (! empty($this->case_samples)) {
-            $html .= self::sampleTable('ตัวอย่างเคส (5 รายการแรก)', $this->case_samples, 'blue');
-        }
-
-        // ── ตัวอย่างจอ ─────────────────────────────────────────────────────
-        if (! empty($this->monitor_samples)) {
-            $html .= self::sampleTable('ตัวอย่างหน้าจอ (5 รายการแรก)', $this->monitor_samples, 'indigo');
-        }
-
-        // ── ตัวอย่างที่ข้าม ────────────────────────────────────────────────
-        if (! empty($this->skipped_samples)) {
-            $html .= self::skippedTable($this->skipped_samples);
-        }
-        */
-
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    private static function sampleTable(string $title, array $rows, string $color): string
-    {
-        $html = "<div><p class=\"font-medium text-{$color}-700 mb-1\">{$title}</p>"
-            .'<table class="w-full text-xs border-collapse">'
-            .'<thead><tr class="bg-gray-100 text-left">'
-            .'<th class="px-2 py-1 border border-gray-200">รหัส</th>'
-            .'<th class="px-2 py-1 border border-gray-200">ชื่อ</th>'
-            .'<th class="px-2 py-1 border border-gray-200">ยี่ห้อ</th>'
-            .'<th class="px-2 py-1 border border-gray-200">รุ่น/สเปก</th>'
-            .'</tr></thead><tbody>';
-
-        foreach ($rows as $r) {
-            $html .= '<tr class="odd:bg-white even:bg-gray-50">'
-                .'<td class="px-2 py-1 border border-gray-200 font-mono">'.e((string) $r['assetcode']).'</td>'
-                .'<td class="px-2 py-1 border border-gray-200">'.e((string) $r['assetname']).'</td>'
-                .'<td class="px-2 py-1 border border-gray-200">'.e((string) $r['brand']).'</td>'
-                .'<td class="px-2 py-1 border border-gray-200">'.e((string) $r['model']).'</td>'
-                .'</tr>';
-        }
-
-        $html .= '</tbody></table></div>';
-
-        return $html;
-    }
-
-    private static function skippedTable(array $rows): string
-    {
-        $html = '<div><p class="font-medium text-gray-500 mb-1">ตัวอย่างแถวที่ข้าม (5 รายการแรก)</p>'
-            .'<table class="w-full text-xs border-collapse">'
-            .'<thead><tr class="bg-gray-100 text-left">'
-            .'<th class="px-2 py-1 border border-gray-200">รหัส</th>'
-            .'<th class="px-2 py-1 border border-gray-200">ชื่อ</th>'
-            .'<th class="px-2 py-1 border border-gray-200">เหตุผล</th>'
-            .'</tr></thead><tbody>';
-
-        foreach ($rows as $r) {
-            $html .= '<tr class="odd:bg-white even:bg-gray-50">'
-                .'<td class="px-2 py-1 border border-gray-200 font-mono">'.e((string) $r['assetcode']).'</td>'
-                .'<td class="px-2 py-1 border border-gray-200">'.e((string) $r['assetname']).'</td>'
-                .'<td class="px-2 py-1 border border-gray-200 text-red-500">'.e((string) $r['reason']).'</td>'
-                .'</tr>';
-        }
-
-        $html .= '</tbody></table></div>';
-
-        return $html;
-    }
-}
-
-readonly class ImportMisAssetsResult
-{
-    public function __construct(
-        public int $created,
-        public int $updated,
-        public int $skipped,
-        public int $case_created,
-        public int $monitor_created,
-        public array $errors = [],
-    ) {}
-
-    public function successMessage(): string
-    {
-        return "นำเข้าสำเร็จ: สร้าง {$this->created} (เคส {$this->case_created}, จอ {$this->monitor_created}), อัปเดต {$this->updated}, ข้าม {$this->skipped}";
+        return $misAssetId.'|'.$type->value;
     }
 }

@@ -9,9 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 class MisAsset extends Model
 {
     protected $connection = 'promis';
+
     protected $table = 'promis.asset';
+
     protected $primaryKey = 'assetid';
+
     public $timestamps = false;
+
     protected $guarded = [];
 
     /** กรองข้อมูลตาม MisImportFilters */
@@ -21,8 +25,8 @@ class MisAsset extends Model
             $query->whereIn('materialgroupid', $filters->materialgroupids);
         }
 
-        if ($filters->departmentid !== null) {
-            $query->where('departmentid', $filters->departmentid);
+        if ($filters->slcode !== null) {
+            $query->where('slcode', $filters->slcode);
         }
 
         if ($filters->received_from !== null) {

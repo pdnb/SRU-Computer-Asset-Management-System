@@ -9,8 +9,8 @@ readonly class MisImportFilters
     public function __construct(
         /** กรอง materialgroupid (หลายรายการ) */
         public array $materialgroupids = [],
-        /** กรอง departmentid */
-        public ?string $departmentid = null,
+        /** กรอง slcode (คลังพัสดุ) */
+        public ?string $slcode = null,
         /** receivedate ตั้งแต่ */
         public ?string $received_from = null,
         /** receivedate ถึง */
@@ -29,7 +29,7 @@ readonly class MisImportFilters
     public function hasAnyFilter(): bool
     {
         return ! empty($this->materialgroupids)
-            || $this->departmentid !== null
+            || ($this->slcode !== null && $this->slcode !== '')
             || $this->received_from !== null
             || $this->received_to !== null
             || ($this->assetcode !== null && $this->assetcode !== '')
@@ -40,7 +40,7 @@ readonly class MisImportFilters
     {
         return new self(
             materialgroupids: (array) ($data['materialgroupids'] ?? []),
-            departmentid: $data['departmentid'] ?? null,
+            slcode: filled($data['slcode'] ?? null) ? (string) $data['slcode'] : null,
             received_from: $data['received_from'] ?? null,
             received_to: $data['received_to'] ?? null,
             assetcode: $data['assetcode'] ?? null,
