@@ -12,11 +12,6 @@
     @endif
 
     {{-- Success / error banners --}}
-    @include('qr.partials.staff-print-actions', [
-        'instantUrl' => route('qr.print.asset', $asset),
-        'optionsUrl' => route('qr.print.options.asset', $asset),
-    ])
-
     @if ($successMessage)
         <div class="mb-5 flex items-start gap-3 p-4 bg-emerald-50 ring-1 ring-emerald-200 rounded-xl text-sm text-emerald-800">
             <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,37 +46,35 @@
     @endphp
 
     <div class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200/60 border-l-4 {{ $accentBorder }} p-5 mb-5 overflow-hidden">
-        <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
-                    @if ($isCase)
-                        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect width="14" height="20" x="5" y="2" rx="2" stroke-width="1.5"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 14h.01"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 6h6"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 10h6"/>
-                        </svg>
-                    @else
-                        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                        </svg>
-                    @endif
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-0.5">{{ $asset->type->label() }}</p>
-                    <h1 class="text-xl font-bold tracking-tight text-slate-900 truncate">{{ $asset->asset_code }}</h1>
-                    <p class="text-sm text-slate-500 mt-0.5">{{ $asset->brand }} {{ $asset->model }}</p>
-                    @if ($asset->serial_number)
-                        <p class="text-xs text-slate-400 font-mono mt-1">S/N: {{ $asset->serial_number }}</p>
-                    @endif
-                </div>
+        <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
+                @if ($isCase)
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect width="14" height="20" x="5" y="2" rx="2" stroke-width="1.5"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 14h.01"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 6h6"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 10h6"/>
+                    </svg>
+                @else
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                @endif
             </div>
-            <div class="shrink-0">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ring-1 {{ $badgeBg }}">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
-                    {{ $asset->status->label() }}
-                </span>
+            <div class="flex-grow min-w-0">
+                <p class="flex justify-between items-center text-xs font-medium text-slate-400 uppercase tracking-wider mb-0.5">
+                    {{ $asset->type->label() }}
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs ring-1 {{ $badgeBg }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
+                        {{ $asset->status->label() }}
+                    </span>
+                </p>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 truncate">{{ $asset->asset_code }}</h1>
+                <p class="text-sm text-slate-500 mt-0.5">{{ $asset->brand }} {{ $asset->model }}</p>
+                @if ($asset->serial_number)
+                    <p class="text-xs text-slate-400 font-mono mt-1">S/N: {{ $asset->serial_number }}</p>
+                @endif
             </div>
         </div>
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticateUsingPasskeyController;
 use App\Http\Controllers\Auth\UAppAuthController;
+use App\Http\Controllers\Inspection\StartRoomInspectionController;
 use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
 use App\Http\Controllers\QrPrintOptionsController;
@@ -9,6 +10,9 @@ use App\Http\Controllers\ReportExportController;
 use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
 use App\Livewire\Auth\PasskeySettingsPage;
+use App\Livewire\Inspection\RoomInspectionDeskPage;
+use App\Livewire\Inspection\RoomInspectionFacilityPage;
+use App\Livewire\Inspection\RoomInspectionSessionPage;
 use App\Livewire\Qr\ScanAssetPage;
 use App\Livewire\Qr\ScanDeskPage;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +53,11 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/account/passkeys', PasskeySettingsPage::class)->name('qr.passkeys');
     Route::get('/a/{asset:qr_token}', ScanAssetPage::class)->name('qr.asset');
     Route::get('/qr/asset/{asset:qr_token}.svg', [QrImageController::class, 'asset'])->name('qr.asset.image');
+
+    Route::get('/inspect/rooms/{room}/start', StartRoomInspectionController::class)->name('inspection.start');
+    Route::get('/inspect/sessions/{roomInspection}', RoomInspectionSessionPage::class)->name('inspection.session');
+    Route::get('/inspect/sessions/{roomInspection}/desks/{desk}', RoomInspectionDeskPage::class)->name('inspection.desk');
+    Route::get('/inspect/sessions/{roomInspection}/facilities', RoomInspectionFacilityPage::class)->name('inspection.facilities');
 });
 
 /*

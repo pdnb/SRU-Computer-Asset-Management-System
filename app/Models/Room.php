@@ -51,6 +51,19 @@ class Room extends Model
         return $this->desks()->where('is_active', true);
     }
 
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(RoomInspection::class);
+    }
+
+    public function activeInspection(): ?RoomInspection
+    {
+        return $this->inspections()
+            ->inProgress()
+            ->latest('started_at')
+            ->first();
+    }
+
     /** จำนวนโต๊ะทั้งหมดในห้อง รวมโต๊ะ 0 (ผู้สอน) */
     public function totalDeskCount(): int
     {
