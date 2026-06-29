@@ -2,31 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\QrPrintSheetSettings;
+use App\Enums\QrPrintTemplateType;
 use App\Models\Asset;
 use App\Models\Desk;
+use App\Models\QrPrintTemplate;
 use App\Models\Room;
-use App\Services\QrCodeGenerator;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\QrTemplateRenderer;
+use App\Support\QrPrintSampleModels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 
 class QrPrintController extends Controller
 {
     private const MAX_ITEMS = 150;
 
+    public function __construct(
+        private QrTemplateRenderer $renderer,
+    ) {}
+
     public function desk(Desk $desk): Response
     {
         $desk->loadMissing(['room.building']);
-        $cards = [['model' => $desk, 'qrData' => QrCodeGenerator::svgDataUri(QrCodeGenerator::deskUrl($desk->qr_token), size: 200)]];
 
-        return $this->streamDeskPdf($cards, "qr-desk-{$desk->id}.pdf");
+        return $this->streamForType(
+            QrPrintTemplateType::Desk,
+            collect([$desk]),
+            request(),
+            "qr-desk-{$desk->id}.pdf",
+        );
     }
 
     public function asset(Asset $asset): Response
     {
-        $cards = [['model' => $asset, 'qrData' => QrCodeGenerator::svgDataUri(QrCodeGenerator::assetUrl($asset->qr_token), size: 200)]];
-
-        return $this->streamAssetPdf($cards, "qr-asset-{$asset->id}.pdf");
+        return $this->streamForType(
+            QrPrintTemplateType::Asset,
+            collect([$asset]),
+            request(),
+            "qr-asset-{$asset->id}.pdf",
+        );
     }
 
     public function desks(Request $request): Response
@@ -37,12 +52,12 @@ class QrPrintController extends Controller
             abort(404, 'ไม่พบโต๊ะที่ระบุ');
         }
 
-        $cards = $desks->map(fn (Desk $desk) => [
-            'model'  => $desk,
-            'qrData'  => QrCodeGenerator::svgDataUri(QrCodeGenerator::deskUrl($desk->qr_token), size: 200),
-        ])->all();
-
-        return $this->streamDeskPdf($cards, 'qr-desks.pdf');
+        return $this->streamForType(
+            QrPrintTemplateType::Desk,
+            $desks,
+            $request,
+            'qr-desks.pdf',
+        );
     }
 
     public function assets(Request $request): Response
@@ -53,26 +68,57 @@ class QrPrintController extends Controller
             abort(404, 'ไม่พบครุภัณฑ์ที่ระบุ');
         }
 
-        $cards = $assets->map(fn (Asset $asset) => [
-            'model'  => $asset,
-            'qrData'  => QrCodeGenerator::svgDataUri(QrCodeGenerator::assetUrl($asset->qr_token), size: 200),
-        ])->all();
-
-        return $this->streamAssetPdf($cards, 'qr-assets.pdf');
+        return $this->streamForType(
+            QrPrintTemplateType::Asset,
+            $assets,
+            $request,
+            'qr-assets.pdf',
+        );
     }
 
-    private function streamDeskPdf(array $cards, string $filename): Response
+    public function previewTemplate(QrPrintTemplate $template): Response
     {
-        return Pdf::loadView('qr.pdf-desk', ['cards' => $cards])
-            ->setPaper('a4', 'portrait')
-            ->stream($filename);
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        $sample = QrPrintSampleModels::forType($template->type);
+        $sheet = QrPrintSheetSettings::fromTemplate($template);
+
+        return $this->renderer->streamPdf(
+            $template,
+            collect([$sample]),
+            $sheet,
+            "qr-template-preview-{$template->id}.pdf",
+        );
     }
 
-    private function streamAssetPdf(array $cards, string $filename): Response
+    /**
+     * @param  Collection<int, Asset|Desk>  $models
+     */
+    private function streamForType(
+        QrPrintTemplateType $type,
+        $models,
+        Request $request,
+        string $filename,
+    ): Response {
+        $template = $this->resolveTemplate($type, $request);
+        $sheet = QrPrintSheetSettings::fromRequestOverrides(
+            $request->only(['paper', 'orientation', 'columns', 'rows', 'margin', 'gap']),
+            $template,
+        );
+
+        return $this->renderer->streamPdf($template, $models, $sheet, $filename);
+    }
+
+    private function resolveTemplate(QrPrintTemplateType $type, Request $request): QrPrintTemplate
     {
-        return Pdf::loadView('qr.pdf-asset', ['cards' => $cards])
-            ->setPaper('a4', 'portrait')
-            ->stream($filename);
+        if ($request->filled('template')) {
+            return QrPrintTemplate::query()
+                ->whereKey($request->integer('template'))
+                ->where('type', $type)
+                ->firstOrFail();
+        }
+
+        return QrPrintTemplate::defaultForType($type);
     }
 
     private function resolveDesks(Request $request)

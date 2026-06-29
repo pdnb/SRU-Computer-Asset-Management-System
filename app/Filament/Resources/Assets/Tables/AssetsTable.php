@@ -5,16 +5,12 @@ namespace App\Filament\Resources\Assets\Tables;
 use App\Enums\AssetStatus;
 use App\Enums\AssetType;
 use App\Filament\Actions\PrintAssetQrBulkAction;
-use App\Filament\Resources\Assets\AssetResource;
 use App\Models\Asset;
-use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -100,7 +96,8 @@ class AssetsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    PrintAssetQrBulkAction::make(),
+                    PrintAssetQrBulkAction::makeInstant(),
+                    PrintAssetQrBulkAction::makeWithOptions(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

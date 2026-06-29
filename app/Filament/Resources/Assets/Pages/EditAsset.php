@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Assets\Pages;
 
 use App\Filament\Resources\Assets\AssetResource;
+use App\Filament\Support\PrintQrRecordActions;
 use App\Models\Desk;
 use App\Models\Room;
 use App\Services\MoveAsset;
@@ -26,12 +27,7 @@ class EditAsset extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('printQr')
-                ->label('พิมพ์ QR')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(fn () => route('qr.print.asset', $this->record))
-                ->openUrlInNewTab(),
+            ...PrintQrRecordActions::forAsset($this->record->id),
 
             Action::make('moveAsset')
                 ->label('ย้ายตำแหน่ง')

@@ -42,6 +42,11 @@
         </div>
     </div>
 
+    @include('qr.partials.staff-print-actions', [
+        'instantUrl' => route('qr.print.desk', $desk),
+        'optionsUrl' => route('qr.print.options.desk', $desk),
+    ])
+
     {{-- Success banner --}}
     @if ($successMessage)
         <div class="mb-5 flex items-start gap-3 p-4 bg-emerald-50 ring-1 ring-emerald-200 rounded-xl text-sm text-emerald-800">

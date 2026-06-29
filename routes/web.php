@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticateUsingPasskeyController;
 use App\Http\Controllers\Auth\UAppAuthController;
 use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
+use App\Http\Controllers\QrPrintOptionsController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
@@ -59,9 +60,16 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/admin/reports/desk-readiness/pdf', [ReportExportController::class, 'deskReadiness'])
         ->name('admin.reports.desk-readiness.pdf');
+
+    Route::get('/print/templates/{template}/preview', [QrPrintController::class, 'previewTemplate'])
+        ->name('qr.print.template.preview');
 });
 
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
+    Route::get('/print/options/asset/{asset}', [QrPrintOptionsController::class, 'asset'])
+        ->name('qr.print.options.asset');
+    Route::get('/print/options/desk/{desk}', [QrPrintOptionsController::class, 'desk'])
+        ->name('qr.print.options.desk');
     Route::get('/print/desk/{desk}', [QrPrintController::class, 'desk'])->name('qr.print.desk');
     Route::get('/print/asset/{asset}', [QrPrintController::class, 'asset'])->name('qr.print.asset');
     Route::get('/print/desks', [QrPrintController::class, 'desks'])->name('qr.print.desks');

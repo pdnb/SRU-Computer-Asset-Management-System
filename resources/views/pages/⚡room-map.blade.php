@@ -44,7 +44,8 @@ new class extends Component
         });
 
         $selectedRoom = $this->selectedRoomId
-            ? Room::with(['activeDesks.caseAsset', 'activeDesks.monitorAsset'])->find($this->selectedRoomId)
+            ? Room::with(['activeDesks.caseAsset', 'activeDesks.monitorAsset'])
+                ->find($this->selectedRoomId)
             : null;
 
         $layout = $selectedRoom ? RoomDeskGridLayout::forRoom($selectedRoom) : ['instructor' => null, 'students' => collect()];

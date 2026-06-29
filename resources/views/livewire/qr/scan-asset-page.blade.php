@@ -12,6 +12,11 @@
     @endif
 
     {{-- Success / error banners --}}
+    @include('qr.partials.staff-print-actions', [
+        'instantUrl' => route('qr.print.asset', $asset),
+        'optionsUrl' => route('qr.print.options.asset', $asset),
+    ])
+
     @if ($successMessage)
         <div class="mb-5 flex items-start gap-3 p-4 bg-emerald-50 ring-1 ring-emerald-200 rounded-xl text-sm text-emerald-800">
             <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

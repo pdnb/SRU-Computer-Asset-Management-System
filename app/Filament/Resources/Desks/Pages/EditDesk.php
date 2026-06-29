@@ -3,13 +3,12 @@
 namespace App\Filament\Resources\Desks\Pages;
 
 use App\Filament\Resources\Desks\DeskResource;
-use Filament\Actions\Action;
+use App\Filament\Support\PrintQrRecordActions;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
-use Filament\Support\Icons\Heroicon;
 
 class EditDesk extends EditRecord
 {
@@ -18,12 +17,7 @@ class EditDesk extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('printQr')
-                ->label('พิมพ์ QR')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(fn () => route('qr.print.desk', $this->record))
-                ->openUrlInNewTab(),
+            ...PrintQrRecordActions::forDesk($this->record->id),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),
@@ -38,7 +32,7 @@ class EditDesk extends EditRecord
     protected function beforeSave(): void
     {
         $original = $this->record->getOriginal();
-        $dirty    = $this->data;
+        $dirty = $this->data;
 
         $slotFields = ['case_asset_id', 'monitor_asset_id'];
 

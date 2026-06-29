@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Rooms\Pages;
 
 use App\Filament\Resources\Rooms\RoomResource;
+use App\Filament\Support\PrintQrRecordActions;
 use App\Services\SyncRoomDesks;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -31,18 +32,8 @@ class EditRoom extends EditRecord
                     $this->refreshFormData(['student_desk_count']);
                 })
                 ->successNotificationTitle('สร้างโต๊ะครบแล้ว'),
-            Action::make('printDeskQr')
-                ->label('พิมพ์ QR โต๊ะทั้งห้อง')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(fn () => route('qr.print.desks', ['room' => $this->record->id]))
-                ->openUrlInNewTab(),
-            Action::make('printAssetQr')
-                ->label('พิมพ์ QR ครุภัณฑ์ทั้งห้อง')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(fn () => route('qr.print.assets', ['room' => $this->record->id]))
-                ->openUrlInNewTab(),
+            ...PrintQrRecordActions::forRoomDesks($this->record->id),
+            ...PrintQrRecordActions::forRoomAssets($this->record->id),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

@@ -80,7 +80,8 @@ class DesksTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    PrintDeskQrBulkAction::make(),
+                    PrintDeskQrBulkAction::makeInstant(),
+                    PrintDeskQrBulkAction::makeWithOptions(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
