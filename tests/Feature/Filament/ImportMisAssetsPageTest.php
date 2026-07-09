@@ -41,6 +41,7 @@ class ImportMisAssetsPageTest extends TestCase
             brand: 'HP spec',
             model: null,
             serial_number: null,
+            mis_status: '10',
             action: ImportMisPreviewAction::Create,
         );
 

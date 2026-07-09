@@ -46,6 +46,7 @@ class ImportMisAssetsTest extends TestCase
             'assetname' => 'คอมพิวเตอร์ตั้งโต๊ะ',
             'spec' => 'HP Desktop OMNI',
             'receivedate' => '2024-05-10 00:00:00',
+            'assetstatus' => 10,
             'remark' => 'ห้อง lab',
             'location_t' => 'อาคาร 8',
         ], $overrides));
@@ -85,6 +86,7 @@ class ImportMisAssetsTest extends TestCase
         $this->assertSame('ชื่อ: คอมพิวเตอร์ตั้งโต๊ะ | หมายเหตุ: ห้อง lab', $fields['notes']);
         $this->assertInstanceOf(Carbon::class, $fields['registered_at']);
         $this->assertSame(AssetStatus::InService, $fields['status']);
+        $this->assertSame('10', $fields['mis_status']);
     }
 
     public function test_map_fields_respects_custom_mapper_config(): void
@@ -179,6 +181,7 @@ class ImportMisAssetsTest extends TestCase
         $this->assertSame(AssetType::Monitor, $entries[1]->type);
         $this->assertSame('HP Desktop OMNI', $entries[0]->brand);
         $this->assertNull($entries[0]->model);
+        $this->assertSame('10', $entries[0]->mis_status);
         $this->assertSame('69-21-410000-0001', $entries[0]->mapped_asset_code);
     }
 
@@ -349,5 +352,65 @@ class ImportMisAssetsTest extends TestCase
         $this->assertSame(AssetStatus::Repairing, $asset->status);
         $this->assertNull($asset->disposed_at);
         $this->assertSame('New Spec From MIS', $asset->brand);
+    }
+
+    public function test_map_fields_for_update_includes_mis_status(): void
+    {
+        $service = $this->service();
+
+        $fields = $this->invoke(
+            $service,
+            'mapFields',
+            $this->promisRow(['assetstatus' => 22]),
+            AssetType::CaseUnit,
+            '69-21-410000-0001',
+            $this->defaultFilters(),
+            true,
+        );
+
+        $this->assertSame('22', $fields['mis_status']);
+        $this->assertArrayNotHasKey('status', $fields);
+    }
+
+    public function test_update_fill_overwrites_mis_status_from_promis(): void
+    {
+        $asset = Asset::factory()->caseUnit()->create([
+            'mis_asset_id' => 1001,
+            'mis_status' => '10',
+            'status' => AssetStatus::Repairing->value,
+        ]);
+
+        $service = $this->service();
+        $fields = $this->invoke(
+            $service,
+            'mapFields',
+            $this->promisRow(['assetstatus' => 22]),
+            AssetType::CaseUnit,
+            $asset->asset_code,
+            $this->defaultFilters(),
+            true,
+        );
+
+        $asset->fill($fields)->save();
+        $asset->refresh();
+
+        $this->assertSame('22', $asset->mis_status);
+        $this->assertSame(AssetStatus::Repairing, $asset->status);
+    }
+
+    public function test_map_fields_normalizes_null_assetstatus_to_null_mis_status(): void
+    {
+        $service = $this->service();
+
+        $fields = $this->invoke(
+            $service,
+            'mapFields',
+            $this->promisRow(['assetstatus' => null]),
+            AssetType::CaseUnit,
+            'CODE',
+            $this->defaultFilters(),
+        );
+
+        $this->assertNull($fields['mis_status']);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ImportMisPreviewRow;
 use App\Enums\AssetType;
 use App\Enums\ImportMisPreviewAction;
+use App\Support\MisAssetStatus;
 
 readonly class ImportMisAssetsPreview
 {
@@ -173,6 +174,7 @@ readonly class ImportMisAssetsPreview
             .'<th class="px-2 py-1 border border-gray-200">ประเภท</th>'
             .'<th class="px-2 py-1 border border-gray-200">brand</th>'
             .'<th class="px-2 py-1 border border-gray-200">model</th>'
+            .'<th class="px-2 py-1 border border-gray-200">สถานะ MIS</th>'
             .'<th class="px-2 py-1 border border-gray-200">การทำ</th>'
             .'<th class="px-2 py-1 border border-gray-200">เหตุผล</th>'
             .'</tr></thead><tbody>';
@@ -193,6 +195,7 @@ readonly class ImportMisAssetsPreview
                 .'<td class="px-2 py-1 border border-gray-200">'.$typeLabel.'</td>'
                 .'<td class="px-2 py-1 border border-gray-200">'.e((string) ($row->brand ?? '—')).'</td>'
                 .'<td class="px-2 py-1 border border-gray-200">'.e((string) ($row->model ?? '—')).'</td>'
+                .'<td class="px-2 py-1 border border-gray-200">'.e(MisAssetStatus::label($row->mis_status) ?? '—').'</td>'
                 .'<td class="px-2 py-1 border border-gray-200 '.$actionClass.'">'.e($actionLabel).'</td>'
                 .'<td class="px-2 py-1 border border-gray-200 text-red-500">'.e((string) ($row->reason ?? '')).'</td>'
                 .'</tr>';

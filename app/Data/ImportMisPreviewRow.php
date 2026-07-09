@@ -16,6 +16,7 @@ readonly class ImportMisPreviewRow
         public ?string $brand,
         public ?string $model,
         public ?string $serial_number,
+        public ?string $mis_status,
         public ImportMisPreviewAction $action,
         public ?string $reason = null,
     ) {}
@@ -30,6 +31,7 @@ readonly class ImportMisPreviewRow
      *     brand: ?string,
      *     model: ?string,
      *     serial_number: ?string,
+     *     mis_status: ?string,
      *     action: string,
      *     reason: ?string,
      * }
@@ -45,6 +47,7 @@ readonly class ImportMisPreviewRow
             'brand' => $this->brand,
             'model' => $this->model,
             'serial_number' => $this->serial_number,
+            'mis_status' => $this->mis_status,
             'action' => $this->action->value,
             'reason' => $this->reason,
         ];

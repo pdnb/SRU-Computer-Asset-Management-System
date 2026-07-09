@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
     'model',
     'serial_number',
     'status',
+    'mis_status',
     'qr_token',
     'notes',
     'registered_at',

@@ -7,6 +7,7 @@ use App\Enums\AssetType;
 use App\Filament\Support\EnumOptions;
 use App\Models\Asset;
 use App\Services\QrCodeGenerator;
+use App\Support\MisAssetStatus;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -56,6 +57,12 @@ class AssetForm
                             ->default(AssetStatus::InService->value)
                             ->required()
                             ->native(false),
+                        Select::make('mis_status')
+                            ->label('สถานะ MIS')
+                            ->options(MisAssetStatus::options())
+                            ->placeholder('— ไม่ระบุ —')
+                            ->native(false)
+                            ->disabled(fn (): bool => ! auth()->user()?->isAdmin()),
                         DateTimePicker::make('registered_at')
                             ->label('วันที่ลงทะเบียน')
                             ->default(now()),
