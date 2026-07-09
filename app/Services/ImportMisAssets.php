@@ -10,6 +10,7 @@ use App\Enums\AssetType;
 use App\Enums\ImportMisPreviewAction;
 use App\Models\Asset;
 use App\Models\MisAsset;
+use App\Support\MisAssetStatus;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 
@@ -287,6 +288,7 @@ class ImportMisAssets
             'serial_number' => $mapper->resolve($row, 'serial_number'),
             'notes' => $mapper->resolve($row, 'notes'),
             'registered_at' => $mapper->resolve($row, 'registered_at'),
+            'mis_status' => MisAssetStatus::normalize($row->assetstatus),
         ];
 
         if (! $isUpdate) {
@@ -323,6 +325,7 @@ class ImportMisAssets
                     brand: null,
                     model: null,
                     serial_number: null,
+                    mis_status: MisAssetStatus::normalize($row->assetstatus),
                     action: ImportMisPreviewAction::Skip,
                     reason: $reason,
                 ),
@@ -372,6 +375,7 @@ class ImportMisAssets
                 brand: $fields['brand'],
                 model: $fields['model'],
                 serialNumber: $fields['serial_number'],
+                misStatus: $fields['mis_status'],
             );
         }
 
@@ -387,6 +391,7 @@ class ImportMisAssets
         ?string $brand = null,
         ?string $model = null,
         ?string $serialNumber = null,
+        ?string $misStatus = null,
     ): ImportMisPreviewRow {
         return new ImportMisPreviewRow(
             assetid: $row->assetid,
@@ -397,6 +402,7 @@ class ImportMisAssets
             brand: $brand,
             model: $model,
             serial_number: $serialNumber,
+            mis_status: $misStatus ?? MisAssetStatus::normalize($row->assetstatus),
             action: $action,
             reason: $reason,
         );

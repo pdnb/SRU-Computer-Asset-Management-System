@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Enums\AssetType;
 use App\Filament\Actions\PrintAssetQrBulkAction;
 use App\Models\Asset;
+use App\Support\MisAssetStatus;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -66,6 +67,13 @@ class AssetsTable
                         'red' => 'danger',
                         default => 'gray',
                     }),
+                TextColumn::make('mis_status')
+                    ->label('สถานะ MIS')
+                    ->badge()
+                    ->color('info')
+                    ->formatStateUsing(fn (?string $state): string => MisAssetStatus::label($state) ?? '—')
+                    ->placeholder('—')
+                    ->toggleable(),
                 TextColumn::make('registered_at')
                     ->label('ลงทะเบียน')
                     ->date('d/m/Y')
@@ -89,6 +97,9 @@ class AssetsTable
                         AssetStatus::Spare->value => AssetStatus::Spare->label(),
                         AssetStatus::Disposed->value => AssetStatus::Disposed->label(),
                     ]),
+                SelectFilter::make('mis_status')
+                    ->label('สถานะ MIS')
+                    ->options(MisAssetStatus::options()),
                 TrashedFilter::make(),
             ])
             ->recordActions([
