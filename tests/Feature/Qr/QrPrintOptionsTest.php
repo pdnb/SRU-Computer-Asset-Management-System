@@ -48,7 +48,8 @@ class QrPrintOptionsTest extends TestCase
             ->get(route('qr.print.options.asset', $asset))
             ->assertOk()
             ->assertSee('ตั้งค่าก่อนพิมพ์ QR ครุภัณฑ์')
-            ->assertSee('PC-001');
+            ->assertSee('PC-001')
+            ->assertDontSee('name="template"', false);
     }
 
     public function test_staff_can_view_print_options_desk_page(): void
@@ -59,18 +60,7 @@ class QrPrintOptionsTest extends TestCase
         $this->actingAs($staff)
             ->get(route('qr.print.options.desk', $desk))
             ->assertOk()
-            ->assertSee('ตั้งค่าก่อนพิมพ์ QR โต๊ะ');
-    }
-
-    public function test_scan_asset_page_shows_staff_print_actions_for_staff(): void
-    {
-        $staff = User::factory()->staff()->create();
-        $asset = Asset::factory()->caseUnit()->create();
-
-        $this->actingAs($staff)
-            ->get(route('qr.asset', $asset->qr_token))
-            ->assertOk()
-            ->assertSee('พิมพ์ QR')
-            ->assertSee('พิมพ์ QR (ตั้งค่า...)');
+            ->assertSee('ตั้งค่าก่อนพิมพ์ QR โต๊ะ')
+            ->assertDontSee('name="template"', false);
     }
 }

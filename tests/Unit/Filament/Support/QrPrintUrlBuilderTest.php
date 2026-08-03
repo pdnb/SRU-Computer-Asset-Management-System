@@ -14,10 +14,10 @@ class QrPrintUrlBuilderTest extends TestCase
         $url = QrPrintUrlBuilder::forAsset(42);
 
         $this->assertStringContainsString('/print/asset/42', $url);
-        $this->assertStringNotContainsString('template=', $url);
+        $this->assertStringNotContainsString('columns=', $url);
     }
 
-    public function test_it_builds_asset_bulk_url_with_template_and_sheet_overrides(): void
+    public function test_it_builds_asset_bulk_url_with_sheet_overrides(): void
     {
         $url = QrPrintUrlBuilder::forAssets(
             new Collection([
@@ -25,7 +25,6 @@ class QrPrintUrlBuilderTest extends TestCase
                 (new Asset)->forceFill(['id' => 2]),
             ]),
             [
-                'template_id' => 5,
                 'columns' => 2,
                 'rows' => 0,
                 'margin' => 8,
@@ -36,7 +35,6 @@ class QrPrintUrlBuilderTest extends TestCase
         );
 
         $this->assertStringContainsString('ids=1%2C2', $url);
-        $this->assertStringContainsString('template=5', $url);
         $this->assertStringContainsString('columns=2', $url);
         $this->assertStringContainsString('margin=8', $url);
         $this->assertStringContainsString('gap=4', $url);

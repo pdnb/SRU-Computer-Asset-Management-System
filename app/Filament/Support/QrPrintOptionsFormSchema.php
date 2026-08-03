@@ -8,7 +8,6 @@ use Filament\Forms\Components\Component;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Set;
 
 class QrPrintOptionsFormSchema
 {
@@ -18,39 +17,8 @@ class QrPrintOptionsFormSchema
     public static function fields(QrPrintTemplateType $type): array
     {
         return [
-            Section::make('Template')
-                ->schema([
-                    Select::make('template_id')
-                        ->label('Template')
-                        ->options(fn (): array => QrPrintTemplate::query()
-                            ->where('type', $type)
-                            ->orderByDesc('is_default')
-                            ->orderBy('name')
-                            ->pluck('name', 'id')
-                            ->all())
-                        ->default(fn (): ?int => QrPrintTemplate::query()
-                            ->defaultForType($type)
-                            ->value('id'))
-                        ->required()
-                        ->native(false)
-                        ->live()
-                        ->afterStateUpdated(function (?string $state, Set $set): void {
-                            if (blank($state)) {
-                                return;
-                            }
-
-                            $template = QrPrintTemplate::query()->find($state);
-
-                            if (! $template) {
-                                return;
-                            }
-
-                            self::applyTemplateSheetDefaults($template, $set);
-                        }),
-                ]),
-
             Section::make('การจัดวางบนกระดาษ')
-                ->description('ค่าเริ่มต้นจาก template — แก้ได้ก่อนพิมพ์')
+                ->description('ค่าเริ่มต้นจาก template มาตรฐาน — แก้ได้ก่อนพิมพ์')
                 ->schema([
                     Select::make('paper')
                         ->label('ขนาดกระดาษ')
@@ -92,11 +60,7 @@ class QrPrintOptionsFormSchema
      */
     public static function defaultFormState(QrPrintTemplateType $type): array
     {
-        $template = QrPrintTemplate::defaultForType($type);
-
-        return self::sheetDefaultsFromTemplate($template) + [
-            'template_id' => $template->id,
-        ];
+        return self::sheetDefaultsFromTemplate(QrPrintTemplate::defaultForType($type));
     }
 
     /**
@@ -112,12 +76,5 @@ class QrPrintOptionsFormSchema
             'margin' => (float) $template->sheet_margin_mm,
             'gap' => (float) $template->sheet_gap_mm,
         ];
-    }
-
-    public static function applyTemplateSheetDefaults(QrPrintTemplate $template, Set $set): void
-    {
-        foreach (self::sheetDefaultsFromTemplate($template) as $key => $value) {
-            $set($key, $value);
-        }
     }
 }

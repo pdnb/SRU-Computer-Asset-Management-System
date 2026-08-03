@@ -88,10 +88,6 @@ class QrPrintUrlBuilder
 
         $params = [];
 
-        if (! empty($options['template_id'])) {
-            $params['template'] = (int) $options['template_id'];
-        }
-
         if (isset($options['columns']) && $options['columns'] !== '') {
             $params['columns'] = max(1, (int) $options['columns']);
         }

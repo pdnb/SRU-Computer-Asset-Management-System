@@ -2,11 +2,9 @@
 
 namespace Tests\Feature\Qr;
 
-use App\Enums\QrPrintTemplateType;
 use App\Enums\UserRole;
 use App\Models\Asset;
 use App\Models\Desk;
-use App\Models\QrPrintTemplate;
 use App\Models\Room;
 use App\Models\User;
 use Database\Seeders\QrPrintTemplateSeeder;
@@ -225,29 +223,6 @@ class QrPrintTest extends TestCase
         $this->assertPdf(
             $this->actingAs($staff)->get("/print/asset/{$asset->id}")
         );
-    }
-
-    public function test_staff_can_print_assets_with_specific_template(): void
-    {
-        $staff = $this->makeStaff();
-        $asset = Asset::factory()->caseUnit()->create();
-
-        $template = QrPrintTemplate::defaultForType(QrPrintTemplateType::Asset);
-
-        $this->assertPdf(
-            $this->actingAs($staff)->get("/print/assets?ids={$asset->id}&template={$template->id}")
-        );
-    }
-
-    public function test_mismatched_template_type_returns_404(): void
-    {
-        $staff = $this->makeStaff();
-        $asset = Asset::factory()->caseUnit()->create();
-        $deskTemplate = QrPrintTemplate::defaultForType(QrPrintTemplateType::Desk);
-
-        $this->actingAs($staff)
-            ->get("/print/assets?ids={$asset->id}&template={$deskTemplate->id}")
-            ->assertNotFound();
     }
 
     public function test_staff_can_print_assets_with_sheet_overrides(): void

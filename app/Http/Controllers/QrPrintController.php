@@ -9,7 +9,6 @@ use App\Models\Desk;
 use App\Models\QrPrintTemplate;
 use App\Models\Room;
 use App\Services\QrTemplateRenderer;
-use App\Support\QrPrintSampleModels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -76,21 +75,6 @@ class QrPrintController extends Controller
         );
     }
 
-    public function previewTemplate(QrPrintTemplate $template): Response
-    {
-        abort_unless(auth()->user()?->isAdmin(), 403);
-
-        $sample = QrPrintSampleModels::forType($template->type);
-        $sheet = QrPrintSheetSettings::fromTemplate($template);
-
-        return $this->renderer->streamPdf(
-            $template,
-            collect([$sample]),
-            $sheet,
-            "qr-template-preview-{$template->id}.pdf",
-        );
-    }
-
     /**
      * @param  Collection<int, Asset|Desk>  $models
      */
@@ -100,25 +84,13 @@ class QrPrintController extends Controller
         Request $request,
         string $filename,
     ): Response {
-        $template = $this->resolveTemplate($type, $request);
+        $template = QrPrintTemplate::defaultForType($type);
         $sheet = QrPrintSheetSettings::fromRequestOverrides(
             $request->only(['paper', 'orientation', 'columns', 'rows', 'margin', 'gap']),
             $template,
         );
 
         return $this->renderer->streamPdf($template, $models, $sheet, $filename);
-    }
-
-    private function resolveTemplate(QrPrintTemplateType $type, Request $request): QrPrintTemplate
-    {
-        if ($request->filled('template')) {
-            return QrPrintTemplate::query()
-                ->whereKey($request->integer('template'))
-                ->where('type', $type)
-                ->firstOrFail();
-        }
-
-        return QrPrintTemplate::defaultForType($type);
     }
 
     private function resolveDesks(Request $request)

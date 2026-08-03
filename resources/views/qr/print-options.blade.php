@@ -18,23 +18,6 @@
             <p class="mt-1 text-sm text-slate-500">{{ $subtitle }}</p>
 
             <form method="GET" action="{{ $printUrl }}" class="mt-6 space-y-5">
-                <div>
-                    <label for="template" class="mb-1 block text-sm font-medium">Template</label>
-                    <select
-                        id="template"
-                        name="template"
-                        required
-                        class="w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                        data-template-defaults='@json($templateSheetDefaults)'
-                    >
-                        @foreach ($templates as $template)
-                            <option value="{{ $template->id }}" @selected($template->id === $defaults['template_id'])>
-                                {{ $template->name }}@if ($template->is_default) (default) @endif
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="paper" class="mb-1 block text-sm font-medium">ขนาดกระดาษ</label>
@@ -81,22 +64,5 @@
             </form>
         </div>
     </div>
-
-    <script>
-        const templateSelect = document.getElementById('template');
-        const defaults = @json($templateSheetDefaults);
-
-        templateSelect?.addEventListener('change', () => {
-            const sheet = defaults[templateSelect.value];
-            if (!sheet) return;
-
-            document.getElementById('paper').value = sheet.paper;
-            document.getElementById('orientation').value = sheet.orientation;
-            document.getElementById('columns').value = sheet.columns;
-            document.getElementById('rows').value = sheet.rows;
-            document.getElementById('margin').value = sheet.margin;
-            document.getElementById('gap').value = sheet.gap;
-        });
-    </script>
 </body>
 </html>

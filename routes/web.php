@@ -73,9 +73,6 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/admin/rooms/export-excel', RoomExcelExportController::class)
         ->name('admin.rooms.export-excel');
-
-    Route::get('/print/templates/{template}/preview', [QrPrintController::class, 'previewTemplate'])
-        ->name('qr.print.template.preview');
 });
 
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {

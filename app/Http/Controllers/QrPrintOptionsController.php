@@ -6,7 +6,6 @@ use App\Enums\QrPrintTemplateType;
 use App\Filament\Support\QrPrintOptionsFormSchema;
 use App\Models\Asset;
 use App\Models\Desk;
-use App\Models\QrPrintTemplate;
 use Illuminate\Contracts\View\View;
 
 class QrPrintOptionsController extends Controller
@@ -43,27 +42,13 @@ class QrPrintOptionsController extends Controller
         string $subtitle,
         string $printUrl,
     ): View {
-        $defaults = QrPrintOptionsFormSchema::defaultFormState($type);
-
         return view('qr.print-options', [
             'title' => $title,
             'subtitle' => $subtitle,
             'printUrl' => $printUrl,
-            'templates' => QrPrintTemplate::query()
-                ->where('type', $type)
-                ->orderByDesc('is_default')
-                ->orderBy('name')
-                ->get(),
-            'defaults' => $defaults,
+            'defaults' => QrPrintOptionsFormSchema::defaultFormState($type),
             'sheetPapers' => config('qr_print.sheet_papers', []),
             'sheetOrientations' => config('qr_print.sheet_orientations', []),
-            'templateSheetDefaults' => QrPrintTemplate::query()
-                ->where('type', $type)
-                ->get()
-                ->mapWithKeys(fn (QrPrintTemplate $template): array => [
-                    $template->id => QrPrintOptionsFormSchema::sheetDefaultsFromTemplate($template),
-                ])
-                ->all(),
         ]);
     }
 }

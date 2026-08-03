@@ -52,15 +52,15 @@ class PrintQrRecordActions
     public static function forRoomDesks(int $roomId): array
     {
         return [
-            Action::make('printDeskQr')
-                ->label('พิมพ์ QR โต๊ะทั้งห้อง')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(QrPrintUrlBuilder::forRoomDesks($roomId))
-                ->openUrlInNewTab(),
+            // Action::make('printDeskQr')
+            //     ->label('พิมพ์ QR โต๊ะทั้งห้อง')
+            //     ->icon(Heroicon::OutlinedQrCode)
+            //     ->color('gray')
+            //     ->url(QrPrintUrlBuilder::forRoomDesks($roomId))
+            //     ->openUrlInNewTab(),
             self::optionsAction(
                 name: 'printDeskQrOptions',
-                label: 'พิมพ์ QR โต๊ะทั้งห้อง (ตั้งค่า...)',
+                label: 'พิมพ์ QR โต๊ะ',
                 heading: 'ตั้งค่าก่อนพิมพ์ QR โต๊ะทั้งห้อง',
                 type: QrPrintTemplateType::Desk,
                 urlResolver: fn (array $data): string => QrPrintUrlBuilder::forRoomDesks($roomId, $data),
@@ -74,15 +74,15 @@ class PrintQrRecordActions
     public static function forRoomAssets(int $roomId): array
     {
         return [
-            Action::make('printAssetQr')
-                ->label('พิมพ์ QR ครุภัณฑ์ทั้งห้อง')
-                ->icon(Heroicon::OutlinedQrCode)
-                ->color('gray')
-                ->url(QrPrintUrlBuilder::forRoomAssets($roomId))
-                ->openUrlInNewTab(),
+            // Action::make('printAssetQr')
+            //     ->label('พิมพ์ QR ครุภัณฑ์ทั้งห้อง')
+            //     ->icon(Heroicon::OutlinedQrCode)
+            //     ->color('gray')
+            //     ->url(QrPrintUrlBuilder::forRoomAssets($roomId))
+            //     ->openUrlInNewTab(),
             self::optionsAction(
                 name: 'printAssetQrOptions',
-                label: 'พิมพ์ QR ครุภัณฑ์ทั้งห้อง (ตั้งค่า...)',
+                label: 'พิมพ์ QR ครุภัณฑ์',
                 heading: 'ตั้งค่าก่อนพิมพ์ QR ครุภัณฑ์ทั้งห้อง',
                 type: QrPrintTemplateType::Asset,
                 urlResolver: fn (array $data): string => QrPrintUrlBuilder::forRoomAssets($roomId, $data),
