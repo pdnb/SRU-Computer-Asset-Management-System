@@ -3,7 +3,6 @@
 use App\Models\Building;
 use App\Models\Room;
 use App\Services\RoomDeskGridLayout;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -11,22 +10,6 @@ new class extends Component
 {
     #[Url(as: 'room', history: true)]
     public ?int $selectedRoomId = null;
-
-    public function mount(): void
-    {
-        if ($this->selectedRoomId === null) {
-            $first = Building::query()
-                ->where('is_active', true)
-                ->with('activeRooms')
-                ->orderBy('name')
-                ->first()
-                ?->activeRooms
-                ->sortBy('ordering')
-                ->first();
-
-            $this->selectedRoomId = $first?->id;
-        }
-    }
 
     public function render()
     {
@@ -139,15 +122,18 @@ new class extends Component
                 :rows="$rows"
             />
         @else
-            {{-- Empty state — no rooms available --}}
             <div class="flex flex-col items-center justify-center min-h-[60vh] text-slate-400">
                 <svg class="w-16 h-16 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                <p class="text-base font-medium text-slate-500">ยังไม่มีห้องเรียนในระบบ</p>
-                <p class="mt-1 text-sm">กรุณาเพิ่มอาคารและห้องเรียนใน
-                    <a href="{{ url('/admin') }}" class="text-blue-600 hover:underline">หน้าจัดการระบบ</a>
-                </p>
+                @if ($buildings->flatMap->activeRooms->isNotEmpty())
+                    <p class="text-base font-medium text-slate-500">กรุณาเลือกห้องจากเมนูด้านซ้าย</p>
+                @else
+                    <p class="text-base font-medium text-slate-500">ยังไม่มีห้องเรียนในระบบ</p>
+                    <p class="mt-1 text-sm">กรุณาเพิ่มอาคารและห้องเรียนใน
+                        <a href="{{ url('/admin') }}" class="text-blue-600 hover:underline">หน้าจัดการระบบ</a>
+                    </p>
+                @endif
             </div>
         @endif
     </x-layout.shell>
