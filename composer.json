@@ -16,6 +16,7 @@
         "laravel/socialite": "^5.27",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.3",
+        "maatwebsite/excel": "^3.1.0",
         "robsontenorio/mary": "^2.8",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-passkeys": "^1.7",

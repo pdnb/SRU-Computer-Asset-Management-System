@@ -7,6 +7,7 @@ use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
 use App\Http\Controllers\QrPrintOptionsController;
 use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\RoomExcelExportController;
 use App\Http\Middleware\EnsureCanUseAssetQr;
 use App\Livewire\Auth\LoginPage;
 use App\Livewire\Auth\PasskeySettingsPage;
@@ -69,6 +70,9 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/admin/reports/desk-readiness/pdf', [ReportExportController::class, 'deskReadiness'])
         ->name('admin.reports.desk-readiness.pdf');
+
+    Route::get('/admin/rooms/export-excel', RoomExcelExportController::class)
+        ->name('admin.rooms.export-excel');
 
     Route::get('/print/templates/{template}/preview', [QrPrintController::class, 'previewTemplate'])
         ->name('qr.print.template.preview');
