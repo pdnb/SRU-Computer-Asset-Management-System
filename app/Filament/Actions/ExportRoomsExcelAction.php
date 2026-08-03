@@ -13,7 +13,7 @@ class ExportRoomsExcelAction
     public static function make(): Action
     {
         return Action::make('exportExcel')
-            ->label('Export Excel')
+            ->label('Export')
             ->icon(Heroicon::OutlinedArrowDownTray)
             ->color('gray')
             ->modalHeading('Export Excel')
