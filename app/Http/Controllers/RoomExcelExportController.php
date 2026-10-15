@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\RoomAssetsExport;
 use App\Exports\RoomDesksExport;
+use App\Models\Room;
 use App\Support\RoomListQuery;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -17,22 +18,34 @@ class RoomExcelExportController extends Controller
 
         $validated = $request->validate([
             'type' => ['required', 'in:desks,assets'],
+            'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
             'building_id' => ['nullable'],
             'is_active' => ['nullable'],
             'trashed' => ['nullable', 'in:with,only'],
         ]);
 
-        $roomIds = RoomListQuery::roomIds(RoomListQuery::filtersFromRequest($request));
         $date = now()->format('Y-m-d');
+        $roomId = isset($validated['room_id']) ? (int) $validated['room_id'] : null;
+
+        if ($roomId !== null) {
+            $room = Room::query()->findOrFail($roomId);
+            $roomIds = [$room->id];
+            $includeUnassigned = false;
+            $suffix = "{$room->code}-{$date}";
+        } else {
+            $roomIds = RoomListQuery::roomIds(RoomListQuery::filtersFromRequest($request));
+            $includeUnassigned = true;
+            $suffix = $date;
+        }
 
         return match ($validated['type']) {
             'desks' => Excel::download(
                 new RoomDesksExport($roomIds),
-                "desks-{$date}.xlsx",
+                "desks-{$suffix}.xlsx",
             ),
             'assets' => Excel::download(
-                new RoomAssetsExport($roomIds),
-                "assets-{$date}.xlsx",
+                new RoomAssetsExport($roomIds, $includeUnassigned),
+                "assets-{$suffix}.xlsx",
             ),
         };
     }
