@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Rooms\Pages;
 
+use App\Filament\Actions\ExportRoomsExcelAction;
 use App\Filament\Resources\Rooms\RoomResource;
 use App\Filament\Support\PrintQrRecordActions;
 use App\Services\SyncRoomDesks;
@@ -34,6 +35,7 @@ class EditRoom extends EditRecord
                 ->successNotificationTitle('สร้างโต๊ะครบแล้ว'),
             ...PrintQrRecordActions::forRoomDesks($this->record->id),
             ...PrintQrRecordActions::forRoomAssets($this->record->id),
+            ExportRoomsExcelAction::make(),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

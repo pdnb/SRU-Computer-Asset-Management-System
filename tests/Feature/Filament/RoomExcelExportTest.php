@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Enums\UserRole;
 use App\Exports\RoomAssetsExport;
 use App\Exports\RoomDesksExport;
+use App\Filament\Resources\Rooms\Pages\EditRoom;
 use App\Filament\Resources\Rooms\Pages\ListRooms;
 use App\Models\Asset;
 use App\Models\Building;
@@ -156,6 +157,88 @@ class RoomExcelExportTest extends TestCase
 
         Livewire::actingAs($staff)
             ->test(ListRooms::class)
+            ->assertActionHidden('exportExcel');
+    }
+
+    public function test_admin_can_download_desks_excel_for_single_room(): void
+    {
+        $admin = $this->makeAdmin();
+        $roomA = Room::factory()->create(['code' => 'R-A']);
+        $roomB = Room::factory()->create(['code' => 'R-B']);
+        $deskA = Desk::factory()->create(['room_id' => $roomA->id, 'desk_number' => 1]);
+        Desk::factory()->create(['room_id' => $roomB->id, 'desk_number' => 1]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.rooms.export-excel', [
+                'type' => 'desks',
+                'room_id' => $roomA->id,
+            ]));
+
+        $response->assertOk();
+        $response->assertDownload('desks-R-A-'.now()->format('Y-m-d').'.xlsx');
+
+        $rows = (new RoomDesksExport([$roomA->id]))->collectionRows();
+        $this->assertCount(1, $rows);
+        $this->assertSame($deskA->displayLabel(), $rows->first()[4]);
+    }
+
+    public function test_admin_can_download_assets_excel_for_single_room_excluding_unassigned(): void
+    {
+        $admin = $this->makeAdmin();
+        $roomA = Room::factory()->create(['code' => 'LAB1']);
+        $roomB = Room::factory()->create(['code' => 'LAB2']);
+
+        $case = Asset::factory()->caseUnit()->create(['status' => AssetStatus::InService->value]);
+        $monitor = Asset::factory()->monitor()->create(['status' => AssetStatus::InService->value]);
+        $unassigned = Asset::factory()->caseUnit()->create(['asset_code' => 'UNASSIGNED-ROOM']);
+        $otherCase = Asset::factory()->caseUnit()->create(['asset_code' => 'OTHER-ROOM-CASE']);
+
+        Desk::factory()->create([
+            'room_id' => $roomA->id,
+            'desk_number' => 1,
+            'case_asset_id' => $case->id,
+            'monitor_asset_id' => $monitor->id,
+        ]);
+        Desk::factory()->create([
+            'room_id' => $roomB->id,
+            'desk_number' => 1,
+            'case_asset_id' => $otherCase->id,
+        ]);
+
+        $rows = (new RoomAssetsExport([$roomA->id], includeUnassigned: false))->collectionRows();
+        $codes = $rows->map(fn (array $row): string => (string) $row[0])->all();
+
+        $this->assertContains($case->asset_code, $codes);
+        $this->assertContains($monitor->asset_code, $codes);
+        $this->assertNotContains($unassigned->asset_code, $codes);
+        $this->assertNotContains($otherCase->asset_code, $codes);
+
+        $this->actingAs($admin)
+            ->get(route('admin.rooms.export-excel', [
+                'type' => 'assets',
+                'room_id' => $roomA->id,
+            ]))
+            ->assertOk()
+            ->assertDownload('assets-LAB1-'.now()->format('Y-m-d').'.xlsx');
+    }
+
+    public function test_admin_sees_export_action_on_edit_room(): void
+    {
+        $admin = $this->makeAdmin();
+        $room = Room::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(EditRoom::class, ['record' => $room->getRouteKey()])
+            ->assertActionVisible('exportExcel');
+    }
+
+    public function test_staff_does_not_see_export_action_on_edit_room(): void
+    {
+        $staff = $this->makeStaff();
+        $room = Room::factory()->create();
+
+        Livewire::actingAs($staff)
+            ->test(EditRoom::class, ['record' => $room->getRouteKey()])
             ->assertActionHidden('exportExcel');
     }
 }

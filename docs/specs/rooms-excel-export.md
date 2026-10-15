@@ -2,7 +2,9 @@
 
 **Status:** Approved 2026-08-03  
 **Intent:** [`docs/intent/excel-export.md`](../intent/excel-export.md)  
-**Date:** 2026-08-03
+**Date:** 2026-08-03  
+
+**Note (2026-08-06):** Per-room export จากหน้าแก้ไขห้องมี intent แยกที่ [`excel-export-per-room.md`](../intent/excel-export-per-room.md). Spec นี้ยังใช้กับ list export — ครุภัณฑ์ที่ยังไม่ผูกโต๊ะ**ยังรวม**ในโหมด assets ของ list ตามเดิม.
 
 ---
 

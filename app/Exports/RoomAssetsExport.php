@@ -20,24 +20,38 @@ class RoomAssetsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithM
     /**
      * @param  list<int>  $roomIds
      */
-    public function __construct(public array $roomIds) {}
+    public function __construct(
+        public array $roomIds,
+        public bool $includeUnassigned = true,
+    ) {}
 
     public function query(): Builder
     {
-        return Asset::query()
-            ->with(['deskAsCase.room.building', 'deskAsMonitor.room.building'])
-            ->where(function (Builder $query): void {
-                $query->where(function (Builder $unassigned): void {
+        $query = Asset::query()
+            ->with(['deskAsCase.room.building', 'deskAsMonitor.room.building']);
+
+        if ($this->includeUnassigned) {
+            $query->where(function (Builder $builder): void {
+                $builder->where(function (Builder $unassigned): void {
                     $unassigned->whereDoesntHave('deskAsCase')
                         ->whereDoesntHave('deskAsMonitor');
                 });
 
                 if ($this->roomIds !== []) {
-                    $query->orWhereHas('deskAsCase', fn (Builder $desk) => $desk->whereIn('room_id', $this->roomIds))
+                    $builder->orWhereHas('deskAsCase', fn (Builder $desk) => $desk->whereIn('room_id', $this->roomIds))
                         ->orWhereHas('deskAsMonitor', fn (Builder $desk) => $desk->whereIn('room_id', $this->roomIds));
                 }
-            })
-            ->orderBy('asset_code');
+            });
+        } elseif ($this->roomIds === []) {
+            $query->whereRaw('0 = 1');
+        } else {
+            $query->where(function (Builder $builder): void {
+                $builder->whereHas('deskAsCase', fn (Builder $desk) => $desk->whereIn('room_id', $this->roomIds))
+                    ->orWhereHas('deskAsMonitor', fn (Builder $desk) => $desk->whereIn('room_id', $this->roomIds));
+            });
+        }
+
+        return $query->orderBy('asset_code');
     }
 
     /**
