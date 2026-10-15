@@ -31,10 +31,15 @@
             </svg>
             {{ $desk->room->building->name }} / {{ $desk->room->name }}
         </p>
-        <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                {{ $desk->displayLabel() }}
-            </h1>
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                    {{ $desk->displayLabel() }}
+                </h1>
+                @if ($desk->asset_code)
+                    <p class="mt-1 text-sm text-slate-500">{{ $desk->asset_code }}</p>
+                @endif
+            </div>
             <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full text-xs font-medium ring-1 {{ $badgeBg }}">
                 <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
                 {{ $badgeText }}

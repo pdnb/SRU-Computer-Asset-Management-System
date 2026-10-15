@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
     'room_id',
     'desk_number',
     'label',
+    'asset_code',
     'case_asset_id',
     'monitor_asset_id',
     'qr_token',

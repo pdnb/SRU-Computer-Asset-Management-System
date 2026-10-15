@@ -66,5 +66,16 @@ class QrPrintPlaceholderResolverTest extends TestCase
             $values['room_line'],
         );
         $this->assertSame(QrCodeGenerator::deskUrl($desk->qr_token), $values['url']);
+        $this->assertSame('', $values['desk_asset_code']);
+    }
+
+    public function test_it_resolves_desk_asset_code_placeholder(): void
+    {
+        $desk = Desk::factory()->withAssetCode('DESK-042')->create();
+        $desk->load('room.building');
+
+        $values = $this->resolver->resolve(QrPrintTemplateType::Desk, $desk);
+
+        $this->assertSame('DESK-042', $values['desk_asset_code']);
     }
 }

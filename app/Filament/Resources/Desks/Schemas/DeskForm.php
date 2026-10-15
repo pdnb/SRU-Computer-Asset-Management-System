@@ -19,6 +19,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class DeskForm
 {
@@ -93,6 +94,16 @@ class DeskForm
                 ->placeholder('เช่น แถวหน้า, โต๊ะผู้สอน')
                 ->maxLength(100)
                 ->columnSpanFull(),
+            TextInput::make('asset_code')
+                ->label('รหัสครุภัณฑ์')
+                ->maxLength(100)
+                ->nullable()
+                ->unique(
+                    table: Desk::class,
+                    column: 'asset_code',
+                    ignoreRecord: true,
+                )
+                ->columnSpanFull(),
             Toggle::make('is_active')
                 ->label('เปิดใช้งาน')
                 ->default(true),
@@ -154,15 +165,15 @@ class DeskForm
         return [
             Placeholder::make('qr_preview')
                 ->label('QR Code โต๊ะ')
-                ->content(function (?Desk $record): \Illuminate\Support\HtmlString {
+                ->content(function (?Desk $record): HtmlString {
                     if (! $record?->qr_token) {
-                        return new \Illuminate\Support\HtmlString('<span class="text-gray-400">—</span>');
+                        return new HtmlString('<span class="text-gray-400">—</span>');
                     }
 
                     $svg = QrCodeGenerator::svg(QrCodeGenerator::deskUrl($record->qr_token), 180);
 
-                    return new \Illuminate\Support\HtmlString(
-                        '<div class="inline-block p-2 bg-white border border-gray-200 rounded-lg">' . $svg . '</div>'
+                    return new HtmlString(
+                        '<div class="inline-block p-2 bg-white border border-gray-200 rounded-lg">'.$svg.'</div>'
                     );
                 })
                 ->columnSpanFull(),

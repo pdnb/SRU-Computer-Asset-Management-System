@@ -37,7 +37,7 @@ class RoomExcelExportTest extends TestCase
         $admin = $this->makeAdmin();
         $building = Building::factory()->create();
         $room = Room::factory()->create(['building_id' => $building->id]);
-        $desk = Desk::factory()->create(['room_id' => $room->id, 'desk_number' => 1]);
+        $desk = Desk::factory()->withAssetCode('DESK-001')->create(['room_id' => $room->id, 'desk_number' => 1]);
 
         $response = $this->actingAs($admin)
             ->get(route('admin.rooms.export-excel', ['type' => 'desks']));
@@ -48,7 +48,8 @@ class RoomExcelExportTest extends TestCase
         $rows = (new RoomDesksExport([$room->id]))->collectionRows();
         $this->assertCount(1, $rows);
         $this->assertSame($desk->displayLabel(), $rows->first()[4]);
-        $this->assertSame(QrCodeGenerator::deskUrl($desk->qr_token), $rows->last()[11]);
+        $this->assertSame('DESK-001', $rows->first()[5]);
+        $this->assertSame(QrCodeGenerator::deskUrl($desk->qr_token), $rows->last()[12]);
     }
 
     public function test_building_filter_scopes_desk_export(): void
