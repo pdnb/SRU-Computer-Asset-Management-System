@@ -27,6 +27,11 @@ class DesksTable
                     ->label('โต๊ะ')
                     ->formatStateUsing(fn (Desk $record): string => $record->displayLabel())
                     ->sortable(),
+                TextColumn::make('asset_code')
+                    ->label('รหัสครุภัณฑ์')
+                    ->placeholder('—')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('caseAsset.asset_code')
                     ->label('เคส')
                     ->placeholder('—')

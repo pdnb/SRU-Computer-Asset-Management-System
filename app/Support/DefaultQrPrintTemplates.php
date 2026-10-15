@@ -124,7 +124,13 @@ class DefaultQrPrintTemplates
                         'color' => '#111827',
                         'textAlign' => 'center',
                     ]),
-                    self::fieldText('room_line', 3, 72, 60, 8, [
+                    self::fieldText('desk_asset_code', 3, 69, 60, 4, [
+                        'fontSize' => 8,
+                        'fontWeight' => 'bold',
+                        'color' => '#374151',
+                        'textAlign' => 'center',
+                    ]),
+                    self::fieldText('room_line', 3, 74, 60, 8, [
                         'fontSize' => 8,
                         'color' => '#6b7280',
                         'textAlign' => 'center',

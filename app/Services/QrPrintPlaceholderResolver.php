@@ -44,6 +44,7 @@ class QrPrintPlaceholderResolver
 
         return [
             'desk_label' => $desk->displayLabel(),
+            'desk_asset_code' => $desk->asset_code ?? '',
             'room_code' => $desk->room->code,
             'room_name' => $desk->room->name,
             'building_code' => $desk->room->building->code,
