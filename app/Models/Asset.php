@@ -96,6 +96,12 @@ class Asset extends Model
         return $this->repairTickets()->open();
     }
 
+    /** เครื่องที่ติดตั้ง agent และผูกกับครุภัณฑ์ชิ้นนี้ */
+    public function agentDevice(): HasOne
+    {
+        return $this->hasOne(AgentDevice::class);
+    }
+
     public function isOnDesk(): bool
     {
         return $this->currentDesk() !== null;

@@ -1,0 +1,28 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | SRU Asset Agent
+    |--------------------------------------------------------------------------
+    |
+    | ค่าสำหรับโปรแกรม agent ที่ติดตั้งบนเครื่องคอมพิวเตอร์ (Windows Service)
+    | enrollment_key คือรหัสลับร่วมที่ใส่ไว้ใน installer ใช้ลงทะเบียนเครื่องครั้งแรก
+    |
+    */
+
+    'enrollment_key' => env('AGENT_ENROLLMENT_KEY'),
+
+    'offline_after_minutes' => (int) env('AGENT_OFFLINE_AFTER_MINUTES', 10),
+
+    'metrics_retention_days' => (int) env('AGENT_METRICS_RETENTION_DAYS', 30),
+
+    /** ช่วงเวลาที่ส่งกลับให้ agent ใช้ (วินาที) */
+    'intervals' => [
+        'heartbeat' => (int) env('AGENT_HEARTBEAT_SECONDS', 300),
+        'specs' => (int) env('AGENT_SPECS_SECONDS', 86400),
+        'software' => (int) env('AGENT_SOFTWARE_SECONDS', 86400),
+    ],
+
+];
