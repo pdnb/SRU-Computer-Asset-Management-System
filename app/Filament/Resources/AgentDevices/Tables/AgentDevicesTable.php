@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\AgentDevices\Tables;
 
+use App\Enums\AgentCommandType;
+use App\Filament\Resources\AgentDevices\Support\AgentCommandActions;
 use App\Filament\Resources\AgentDevices\Support\AgentDeviceActions;
 use App\Models\AgentDevice;
+use App\Models\Room;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -106,6 +110,19 @@ class AgentDevicesTable
                         'offline' => $query->offline(),
                         default => $query,
                     }),
+                SelectFilter::make('room')
+                    ->label('ห้อง')
+                    ->searchable()
+                    ->options(fn (): array => Room::query()
+                        ->with('building')
+                        ->orderBy('building_id')
+                        ->orderBy('ordering')
+                        ->get()
+                        ->mapWithKeys(fn (Room $room) => [$room->id => "{$room->building->code} / {$room->code} — {$room->name}"])
+                        ->all())
+                    ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null)
+                        ? $query
+                        : $query->whereHas('asset.deskAsCase', fn (Builder $desk) => $desk->where('room_id', $data['value']))),
                 Filter::make('unlinked')
                     ->label('ยังไม่ผูกครุภัณฑ์')
                     ->query(fn (Builder $query): Builder => $query->whereNull('asset_id')),
@@ -113,10 +130,23 @@ class AgentDevicesTable
             ->recordActions([
                 ViewAction::make(),
                 ActionGroup::make([
+                    ActionGroup::make(array_map(
+                        fn (AgentCommandType $type) => AgentCommandActions::single($type),
+                        AgentCommandType::cases(),
+                    ))->dropdown(false),
                     AgentDeviceActions::linkAsset(),
                     AgentDeviceActions::revoke(),
                     AgentDeviceActions::delete(),
                 ]),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    AgentCommandActions::bulk(AgentCommandType::Message),
+                    AgentCommandActions::bulk(AgentCommandType::Lock),
+                    AgentCommandActions::bulk(AgentCommandType::Restart),
+                    AgentCommandActions::bulk(AgentCommandType::Shutdown),
+                    AgentCommandActions::bulk(AgentCommandType::Wake),
+                ])->label('สั่งงานเครื่องที่เลือก'),
             ]);
     }
 }

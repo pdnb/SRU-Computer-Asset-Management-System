@@ -79,6 +79,33 @@ class AgentDevice extends Model
         return $this->hasMany(AgentSoftware::class);
     }
 
+    /** คำสั่งที่เครื่องนี้ต้องทำ (รวมคำสั่งปลุกเครื่องอื่นในฐานะตัวกลาง) */
+    public function commands(): HasMany
+    {
+        return $this->hasMany(AgentCommand::class);
+    }
+
+    /** คำสั่ง Wake-on-LAN ที่ปลุกเครื่องนี้ผ่านเครื่องตัวกลาง */
+    public function targetedCommands(): HasMany
+    {
+        return $this->hasMany(AgentCommand::class, 'target_device_id');
+    }
+
+    /**
+     * prefix /24 ของ IPv4 ล่าสุด เช่น "10.1.2" — ใช้หาเครื่องในวงเครือข่ายเดียวกัน
+     *
+     * @return list<string>
+     */
+    public function subnetPrefixes(): array
+    {
+        return collect($this->ip_addresses ?? [])
+            ->filter(fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4))
+            ->map(fn (string $ip) => implode('.', array_slice(explode('.', $ip), 0, 3)))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     /**
      * สร้าง token ใหม่ — คืนค่า plain (ส่งให้ agent ครั้งเดียว) และ hash (เก็บใน DB)
      *

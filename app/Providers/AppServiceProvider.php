@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('agent', function (Request $request) {
             $token = $request->bearerToken();
 
-            return Limit::perMinute(30)->by($token ? 'agent:'.hash('sha256', $token) : 'agent-ip:'.$request->ip());
+            return Limit::perMinute(60)->by($token ? 'agent:'.hash('sha256', $token) : 'agent-ip:'.$request->ip());
         });
     }
 }

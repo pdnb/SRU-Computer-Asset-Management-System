@@ -23,6 +23,10 @@ return [
         'heartbeat' => (int) env('AGENT_HEARTBEAT_SECONDS', 300),
         'specs' => (int) env('AGENT_SPECS_SECONDS', 86400),
         'software' => (int) env('AGENT_SOFTWARE_SECONDS', 86400),
+        'commands' => (int) env('AGENT_COMMAND_POLL_SECONDS', 15),
     ],
+
+    /** คำสั่งที่ agent ไม่ได้ดึงไปภายในเวลานี้ (นาที) จะหมดอายุ เช่น เครื่องดับไปก่อน */
+    'command_ttl_minutes' => (int) env('AGENT_COMMAND_TTL_MINUTES', 10),
 
 ];

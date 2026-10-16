@@ -24,5 +24,9 @@ Route::prefix('agent/v1')
             Route::post('heartbeat', [AgentController::class, 'heartbeat'])->name('heartbeat');
             Route::put('specs', [AgentController::class, 'specs'])->name('specs');
             Route::put('software', [AgentController::class, 'software'])->name('software');
+            Route::get('commands', [AgentController::class, 'commands'])->name('commands');
+            Route::post('commands/{command}/result', [AgentController::class, 'commandResult'])
+                ->whereNumber('command')
+                ->name('commands.result');
         });
     });

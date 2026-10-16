@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
+use App\Models\AgentCommand;
 use App\Models\AgentDevice;
+use App\Services\CompleteAgentCommand;
 use App\Services\EnrollAgentDevice;
+use App\Services\PullAgentCommands;
 use App\Services\RecordAgentHeartbeat;
 use App\Services\SyncAgentSoftware;
 use App\Services\SyncAgentSpecs;
@@ -108,6 +111,38 @@ class AgentController extends Controller
         $count = SyncAgentSoftware::sync($this->device($request), $data['items']);
 
         return response()->json(['count' => $count]);
+    }
+
+    public function commands(Request $request): JsonResponse
+    {
+        $commands = PullAgentCommands::for($this->device($request));
+
+        return response()->json([
+            'commands' => $commands->map(fn (AgentCommand $command) => [
+                'id' => $command->id,
+                'type' => $command->type->value,
+                'payload' => (object) ($command->payload ?? []),
+            ])->values(),
+            'poll_seconds' => (int) config('agent.intervals.commands'),
+        ]);
+    }
+
+    public function commandResult(Request $request, int $command): JsonResponse|Response
+    {
+        $data = $request->validate([
+            'success' => ['required', 'boolean'],
+            'message' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $agentCommand = $this->device($request)->commands()->findOrFail($command);
+
+        try {
+            CompleteAgentCommand::complete($agentCommand, $data['success'], $data['message'] ?? null);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
+        }
+
+        return response()->noContent();
     }
 
     private function device(Request $request): AgentDevice

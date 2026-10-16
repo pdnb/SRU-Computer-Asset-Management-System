@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AgentDevices;
 
 use App\Filament\Resources\AgentDevices\Pages\ListAgentDevices;
 use App\Filament\Resources\AgentDevices\Pages\ViewAgentDevice;
+use App\Filament\Resources\AgentDevices\RelationManagers\CommandsRelationManager;
 use App\Filament\Resources\AgentDevices\RelationManagers\SoftwareRelationManager;
 use App\Filament\Resources\AgentDevices\Schemas\AgentDeviceInfolist;
 use App\Filament\Resources\AgentDevices\Tables\AgentDevicesTable;
@@ -49,6 +50,7 @@ class AgentDeviceResource extends Resource
     public static function getRelations(): array
     {
         return [
+            'commands' => CommandsRelationManager::class,
             'software' => SoftwareRelationManager::class,
         ];
     }
