@@ -4,10 +4,12 @@ namespace App\Filament\Resources\AgentDevices\Schemas;
 
 use App\Filament\Resources\Assets\AssetResource;
 use App\Models\AgentDevice;
+use App\Services\UsageReportService;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Collection;
 
 class AgentDeviceInfolist
 {
@@ -62,6 +64,25 @@ class AgentDeviceInfolist
                             ->placeholder('—'),
                     ])
                     ->columnSpan(1),
+                Section::make('การใช้งาน 30 วันล่าสุด')
+                    ->schema([
+                        TextEntry::make('usage_in_use_hours')
+                            ->label('ชั่วโมงใช้งาน')
+                            ->state(fn (AgentDevice $record): string => number_format(self::usage($record)['in_use_hours'], 1).' ชม.'),
+                        TextEntry::make('usage_powered_hours')
+                            ->label('ชั่วโมงเปิดเครื่อง')
+                            ->state(fn (AgentDevice $record): string => number_format(self::usage($record)['powered_hours'], 1).' ชม.'),
+                        TextEntry::make('usage_top_apps')
+                            ->label('โปรแกรมที่ใช้มากที่สุด')
+                            ->state(fn (AgentDevice $record): array => self::usage($record)['top_apps']
+                                ->map(fn (array $app) => "{$app['app_name']} ({$app['hours']} ชม.)")
+                                ->all())
+                            ->listWithLineBreaks()
+                            ->placeholder('—')
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->columnSpan(1),
                 Section::make('สเปกเครื่อง')
                     ->schema([
                         TextEntry::make('hostname')->label('ชื่อเครื่อง'),
@@ -106,5 +127,13 @@ class AgentDeviceInfolist
                     ->columns(2)
                     ->columnSpan(2),
             ]);
+    }
+
+    /**
+     * @return array{powered_hours: float, in_use_hours: float, top_apps: Collection<int, array{app_name: string, hours: float}>}
+     */
+    private static function usage(AgentDevice $device): array
+    {
+        return once(fn () => UsageReportService::forDevice($device));
     }
 }

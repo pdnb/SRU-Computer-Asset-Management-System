@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'ram_percent',
     'disk_free_percent',
     'uptime_seconds',
+    'session_state',
     'recorded_at',
 ])]
 class AgentMetric extends Model

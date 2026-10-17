@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticateUsingPasskeyController;
 use App\Http\Controllers\Auth\UAppAuthController;
+use App\Http\Controllers\ComputerUsageExportController;
 use App\Http\Controllers\Inspection\StartRoomInspectionController;
 use App\Http\Controllers\QrImageController;
 use App\Http\Controllers\QrPrintController;
@@ -73,6 +74,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/admin/rooms/export-excel', RoomExcelExportController::class)
         ->name('admin.rooms.export-excel');
+
+    Route::get('/admin/reports/computer-usage/excel', ComputerUsageExportController::class)
+        ->name('admin.reports.computer-usage.excel');
 });
 
 Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
