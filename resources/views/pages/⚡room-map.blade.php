@@ -3,6 +3,7 @@
 use App\Models\Building;
 use App\Models\Room;
 use App\Services\RoomDeskGridLayout;
+use App\Services\RoomScene3dBuilder;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -11,8 +12,25 @@ new class extends Component
     #[Url(as: 'room', history: true)]
     public ?int $selectedRoomId = null;
 
+    #[Url(as: 'view', history: true)]
+    public string $viewMode = '2d';
+
+    /** ส่งข้อมูลผังห้องล่าสุดให้มุมมอง 3 มิติ (เรียกโดย wire:poll) */
+    public function refreshScene(): void
+    {
+        $room = $this->selectedRoomId ? Room::find($this->selectedRoomId) : null;
+
+        if ($room) {
+            $this->dispatch('room-scene-updated', scene: RoomScene3dBuilder::build($room, auth()->user()));
+        }
+    }
+
     public function render()
     {
+        if (! in_array($this->viewMode, ['2d', '3d'], true)) {
+            $this->viewMode = '2d';
+        }
+
         $buildings = Building::query()
             ->where('is_active', true)
             ->with('activeRooms')
@@ -43,6 +61,9 @@ new class extends Component
             'instructor' => $layout['instructor'],
             'rows' => $rows,
             'counts' => $counts,
+            'scene' => $selectedRoom && $this->viewMode === '3d'
+                ? RoomScene3dBuilder::build($selectedRoom, auth()->user())
+                : null,
         ]);
     }
 };
@@ -112,15 +133,38 @@ new class extends Component
                             ว่าง {{ $counts['gray'] }}
                         </span>
                     @endif
+
+                    {{-- 2D / 3D toggle --}}
+                    <div class="ml-auto inline-flex rounded-xl bg-slate-100 p-0.5 ring-1 ring-slate-200" role="group" aria-label="รูปแบบการแสดงผล">
+                        @foreach (['2d' => 'ผัง 2D', '3d' => 'จำลอง 3D'] as $mode => $modeLabel)
+                            <button
+                                type="button"
+                                wire:click="$set('viewMode', '{{ $mode }}')"
+                                aria-pressed="{{ $viewMode === $mode ? 'true' : 'false' }}"
+                                class="px-3 py-1 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer
+                                    {{ $viewMode === $mode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700' }}"
+                            >{{ $modeLabel }}</button>
+                        @endforeach
+                    </div>
                 </div>
 
             </div>
 
-            {{-- Desk grid --}}
-            <x-room.desk-grid
-                :instructor="$instructor"
-                :rows="$rows"
-            />
+            @if ($viewMode === '3d')
+                @assets
+                    @vite('resources/js/room-scene-3d.js')
+                @endassets
+
+                <div wire:poll.30s="refreshScene">
+                    <x-room.desk-scene-3d :scene="$scene" wire:key="scene-3d-{{ $selectedRoom->id }}" />
+                </div>
+            @else
+                {{-- Desk grid --}}
+                <x-room.desk-grid
+                    :instructor="$instructor"
+                    :rows="$rows"
+                />
+            @endif
         @else
             <div class="flex flex-col items-center justify-center min-h-[60vh] text-slate-400">
                 <svg class="w-16 h-16 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
