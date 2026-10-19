@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Assets\Schemas;
 
 use App\Enums\AssetStatus;
 use App\Enums\AssetType;
+use App\Filament\Resources\AgentDevices\AgentDeviceResource;
 use App\Filament\Support\EnumOptions;
 use App\Models\Asset;
 use App\Services\QrCodeGenerator;
@@ -118,6 +119,45 @@ class AssetForm
                             ->visible(fn (?Asset $record): bool => $record !== null),
                     ])
                     ->visible(fn (?Asset $record): bool => $record !== null),
+                Section::make('ข้อมูลจาก Agent')
+                    ->schema([
+                        Placeholder::make('agent_status')
+                            ->label('สถานะเครื่อง')
+                            ->content(function (Asset $record): HtmlString {
+                                $device = $record->agentDevice;
+                                $online = $device->isOnline();
+                                $color = $online ? 'text-success-600' : 'text-gray-500';
+                                $label = $online ? 'ออนไลน์' : 'ออฟไลน์';
+                                $seen = $device->last_seen_at?->diffForHumans() ?? '—';
+                                $url = AgentDeviceResource::getUrl('view', ['record' => $device]);
+
+                                return new HtmlString(
+                                    '<span class="font-semibold '.$color.'">● '.$label.'</span>'
+                                    .' <span class="text-gray-500">(ติดต่อล่าสุด '.e($seen).')</span>'
+                                    .' — <a href="'.e($url).'" class="text-primary-600 underline">ดูรายละเอียด</a>'
+                                );
+                            }),
+                        Placeholder::make('agent_hostname')
+                            ->label('ชื่อเครื่อง')
+                            ->content(fn (Asset $record): string => $record->agentDevice->hostname ?? '—'),
+                        Placeholder::make('agent_specs')
+                            ->label('สเปก')
+                            ->content(function (Asset $record): string {
+                                $device = $record->agentDevice;
+                                $ram = $device->ram_mb ? number_format($device->ram_mb / 1024, 1).' GB' : null;
+
+                                return collect([$device->cpu, $ram, $device->os_name])->filter()->implode(' · ') ?: '—';
+                            }),
+                        Placeholder::make('agent_serial_warning')
+                            ->label('หมายเลขเครื่องจาก BIOS')
+                            ->content(fn (Asset $record): HtmlString => new HtmlString(
+                                '<span class="text-warning-600">⚠ '.e($record->agentDevice->bios_serial).' (ไม่ตรงกับหมายเลขเครื่องที่บันทึก)</span>'
+                            ))
+                            ->visible(fn (Asset $record): bool => $record->agentDevice->hasSerialMismatch()),
+                    ])
+                    ->columns(3)
+                    ->columnSpanFull()
+                    ->visible(fn (?Asset $record): bool => $record?->agentDevice !== null),
             ]);
     }
 }

@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Filament\Widgets\AssetStatusChart;
 use App\Filament\Widgets\CampusHealthOverview;
+use App\Filament\Widgets\ComputerUsageDailyChart;
+use App\Filament\Widgets\ComputerUsageOverview;
 use App\Filament\Widgets\OpenRepairTicketsTable;
 use App\Filament\Widgets\PendingApprovalsTable;
 use App\Filament\Widgets\RepairTicketTrendChart;
@@ -23,6 +25,8 @@ class Dashboard extends BaseDashboard
     {
         return [
             CampusHealthOverview::class,
+            ComputerUsageOverview::class,
+            ComputerUsageDailyChart::class,
             AssetStatusChart::class,
             RepairTicketTrendChart::class,
             // PendingApprovalsTable::class,
