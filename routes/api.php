@@ -25,6 +25,7 @@ Route::prefix('agent/v1')
             Route::put('specs', [AgentController::class, 'specs'])->name('specs');
             Route::put('software', [AgentController::class, 'software'])->name('software');
             Route::get('commands', [AgentController::class, 'commands'])->name('commands');
+            Route::put('asset-code', [AgentController::class, 'assetCode'])->name('asset-code');
             Route::post('commands/{command}/result', [AgentController::class, 'commandResult'])
                 ->whereNumber('command')
                 ->name('commands.result');

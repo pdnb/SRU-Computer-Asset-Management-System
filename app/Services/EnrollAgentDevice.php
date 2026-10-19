@@ -36,6 +36,8 @@ class EnrollAgentDevice
 
         [$plainToken, $tokenHash] = AgentDevice::generateToken();
 
+        $codeChanged = $device->exists && trim((string) $device->asset_code_reported) !== trim($data['asset_code']);
+
         $device->fill([
             'asset_code_reported' => trim($data['asset_code']),
             'token_hash' => $tokenHash,
@@ -45,9 +47,11 @@ class EnrollAgentDevice
             'last_seen_at' => now(),
         ]);
 
+        // รหัสเปลี่ยน → ผูกตามรหัสใหม่ (ไม่พบก็ปลดการผูกเดิม)
+        // รหัสเดิม → คงการผูกที่มีอยู่ (เช่น ผู้ดูแลผูกเองในหน้าเว็บ) ถ้าหาครุภัณฑ์ตามรหัสไม่เจอ
         $asset = self::resolveAsset($data['asset_code'], $device);
-        if ($asset) {
-            $device->asset_id = $asset->id;
+        if ($asset || $codeChanged) {
+            $device->asset_id = $asset?->id;
         }
 
         $device->save();

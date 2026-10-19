@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Agent;
 use App\Http\Controllers\Controller;
 use App\Models\AgentCommand;
 use App\Models\AgentDevice;
+use App\Services\AgentSettingsPin;
+use App\Services\ChangeAgentAssetCode;
 use App\Services\CompleteAgentCommand;
 use App\Services\EnrollAgentDevice;
 use App\Services\PullAgentCommands;
@@ -15,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /** API สำหรับ SRU Asset Agent (Windows Service) — /api/agent/v1 */
 class AgentController extends Controller
@@ -117,9 +120,12 @@ class AgentController extends Controller
         return response()->json(['count' => $count]);
     }
 
+    /** ดึงคำสั่ง พร้อมสถานะการผูกครุภัณฑ์และ hash ของ PIN ตั้งค่า (สำหรับไอคอน tray) */
     public function commands(Request $request): JsonResponse
     {
-        $commands = PullAgentCommands::for($this->device($request));
+        $device = $this->device($request);
+        $commands = PullAgentCommands::for($device);
+        $device->loadMissing('asset');
 
         return response()->json([
             'commands' => $commands->map(fn (AgentCommand $command) => [
@@ -128,6 +134,30 @@ class AgentController extends Controller
                 'payload' => (object) ($command->payload ?? []),
             ])->values(),
             'poll_seconds' => (int) config('agent.intervals.commands'),
+            'settings_pin_hash' => AgentSettingsPin::hash(),
+            'device' => [
+                'hostname' => $device->hostname,
+                'asset_code' => $device->asset?->asset_code ?? $device->asset_code_reported,
+                'asset_linked' => $device->asset_id !== null,
+            ],
+        ]);
+    }
+
+    public function assetCode(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'asset_code' => ['required', 'string', 'max:100'],
+        ]);
+
+        try {
+            $asset = ChangeAgentAssetCode::change($this->device($request), $data['asset_code']);
+        } catch (HttpException $e) {
+            return response()->json(['message' => $e->getMessage()], $e->getStatusCode());
+        }
+
+        return response()->json([
+            'asset_code' => $asset->asset_code,
+            'asset_linked' => true,
         ]);
     }
 
