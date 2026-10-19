@@ -50,7 +50,8 @@ class AgentSettings extends Page
                     ->icon(Heroicon::OutlinedLockClosed)
                     ->schema([
                         Text::make(fn (): string => $this->pinStatusText())
-                            ->color(fn (): string => AgentSettingsPin::hash() ? 'gray' : 'warning'),
+                            ->color(fn (): string => AgentSettingsPin::hash() ? 'gray' : 'warning')
+                            ->columnSpanFull(),
                         TextInput::make('pin')
                             ->label('PIN ใหม่')
                             ->password()
@@ -68,7 +69,7 @@ class AgentSettings extends Page
                             ->validationMessages(['same' => 'PIN ทั้งสองช่องไม่ตรงกัน'])
                             ->extraInputAttributes(['inputmode' => 'numeric', 'autocomplete' => 'new-password']),
                     ])
-                    ->columns(['default' => 1, 'md' => 2])
+                    ->columns(2)
                     ->footerActions([
                         Action::make('savePin')
                             ->label('บันทึก PIN')

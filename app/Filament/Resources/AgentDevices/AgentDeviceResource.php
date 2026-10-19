@@ -21,15 +21,15 @@ class AgentDeviceResource extends Resource
 {
     protected static ?string $model = AgentDevice::class;
 
-    protected static ?string $navigationLabel = 'มอนิเตอร์เครื่องคอมพิวเตอร์';
+    protected static ?string $navigationLabel = 'Agents';
 
-    protected static ?string $modelLabel = 'เครื่องคอมพิวเตอร์';
+    protected static ?string $modelLabel = 'เครื่อง';
 
-    protected static ?string $pluralModelLabel = 'มอนิเตอร์เครื่องคอมพิวเตอร์';
+    protected static ?string $pluralModelLabel = 'Agent Devices';
 
     protected static string|UnitEnum|null $navigationGroup = 'ครุภัณฑ์';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedComputerDesktop;
 

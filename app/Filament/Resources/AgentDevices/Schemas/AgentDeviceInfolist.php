@@ -16,7 +16,7 @@ class AgentDeviceInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema
-            ->columns(3)
+            ->columns(2)
             ->components([
                 Section::make('สถานะ')
                     ->schema([
