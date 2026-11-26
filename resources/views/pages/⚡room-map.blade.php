@@ -152,7 +152,8 @@ new class extends Component
 
             @if ($viewMode === '3d')
                 @assets
-                    @vite('resources/js/room-scene-3d.js')
+                    {{-- แท็กเดียวเท่านั้น: Livewire 4 แทรก @assets แบบข้ามแท็กเว้นแท็ก จึงใช้ @vite (มี modulepreload นำหน้า) ไม่ได้ --}}
+                    <script type="module" src="{{ Vite::asset('resources/js/room-scene-3d.js') }}"></script>
                 @endassets
 
                 <div wire:poll.30s="refreshScene">

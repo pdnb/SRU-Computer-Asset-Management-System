@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Desk;
 use App\Models\Room;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -57,6 +58,21 @@ class RoomMapTest extends TestCase
         $response->assertSee('<room-scene-3d', false);
         $response->assertSee('wire:poll.30s="refreshScene"', false);
         $response->assertDontSee('โต๊ะผู้เรียน');
+    }
+
+    /**
+     * Livewire 4 injects only every other element of an @assets block when the view is toggled,
+     * so the 3D script has to be the only tag in the block (no modulepreload link before it).
+     */
+    public function test_3d_scene_script_is_the_only_tag_in_its_livewire_asset_block(): void
+    {
+        $room = Room::factory()->create();
+        $scriptUrl = Vite::asset('resources/js/room-scene-3d.js');
+
+        $response = $this->get('/?room='.$room->id.'&view=3d');
+
+        $response->assertSee('<script type="module" src="'.$scriptUrl.'"></script>', false);
+        $response->assertDontSee('href="'.$scriptUrl.'"', false);
     }
 
     public function test_invalid_view_falls_back_to_2d_grid(): void
