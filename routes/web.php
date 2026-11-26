@@ -72,6 +72,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/reports/desk-readiness/pdf', [ReportExportController::class, 'deskReadiness'])
         ->name('admin.reports.desk-readiness.pdf');
 
+    Route::get('/admin/reports/room-inspection/pdf', [ReportExportController::class, 'roomInspection'])
+        ->name('admin.reports.room-inspection.pdf');
+
     Route::get('/admin/rooms/export-excel', RoomExcelExportController::class)
         ->name('admin.rooms.export-excel');
 
