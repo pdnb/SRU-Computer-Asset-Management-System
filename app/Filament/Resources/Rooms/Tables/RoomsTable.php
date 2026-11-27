@@ -3,12 +3,16 @@
 namespace App\Filament\Resources\Rooms\Tables;
 
 use App\Filament\Resources\Rooms\RoomResource;
+use App\Filament\Resources\Rooms\Schemas\RoomForm;
+use App\Models\Room;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -16,6 +20,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 
 class RoomsTable
 {
@@ -49,6 +54,11 @@ class RoomsTable
                     ->label('อาคาร')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('inspector.name')
+                    ->label('ผู้รับผิดชอบตรวจห้อง')
+                    ->placeholder('ยังไม่กำหนด')
+                    ->searchable()
+                    ->sortable(),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
                     ->boolean()
@@ -59,6 +69,11 @@ class RoomsTable
                 SelectFilter::make('building_id')
                     ->label('อาคาร')
                     ->relationship('building', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('inspector_id')
+                    ->label('ผู้รับผิดชอบตรวจห้อง')
+                    ->relationship('inspector', 'name')
                     ->searchable()
                     ->preload(),
                 TernaryFilter::make('is_active')
@@ -75,6 +90,23 @@ class RoomsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('assignInspector')
+                        ->label('กำหนดผู้รับผิดชอบตรวจห้อง')
+                        ->icon(Heroicon::OutlinedUserGroup)
+                        ->schema([
+                            RoomForm::inspectorSelect(required: true),
+                        ])
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records, array $data): void {
+                            $records->each(fn (Room $room) => $room->update([
+                                'inspector_id' => $data['inspector_id'],
+                            ]));
+
+                            Notification::make()
+                                ->title('กำหนดผู้รับผิดชอบตรวจห้อง '.$records->count().' ห้อง')
+                                ->success()
+                                ->send();
+                        }),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

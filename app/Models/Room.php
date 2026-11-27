@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['building_id', 'code', 'name', 'student_desk_count', 'description', 'is_active', 'ordering'])]
+#[Fillable(['building_id', 'inspector_id', 'code', 'name', 'student_desk_count', 'description', 'is_active', 'ordering'])]
 class Room extends Model
 {
     use HasFactory, SoftDeletes;
@@ -39,6 +39,16 @@ class Room extends Model
     public function building(): BelongsTo
     {
         return $this->belongsTo(Building::class);
+    }
+
+    public function inspector(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'inspector_id');
+    }
+
+    public function hasInspector(): bool
+    {
+        return $this->inspector_id !== null;
     }
 
     public function desks(): HasMany

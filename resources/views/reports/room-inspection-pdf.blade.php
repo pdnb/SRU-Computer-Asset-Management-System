@@ -236,6 +236,7 @@
             <tr>
                 <th>ห้อง</th>
                 <th>อาคาร</th>
+                <th>ผู้รับผิดชอบตรวจห้อง</th>
                 <th class="num">ตรวจเสร็จ</th>
                 <th>ตรวจล่าสุด</th>
                 <th class="num">ชำรุด</th>
@@ -249,6 +250,7 @@
                 <tr>
                     <td>{{ $row['room']->name }}</td>
                     <td>{{ $row['room']->building?->name }}</td>
+                    <td>{{ $row['room']->inspector?->name ?? 'ยังไม่กำหนด' }}</td>
                     <td class="num">{{ $row['completedCount'] }}</td>
                     <td>
                         @if ($row['lastCompleted'])
@@ -265,7 +267,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="num muted">ไม่พบห้องตามเงื่อนไขที่เลือก</td>
+                    <td colspan="9" class="num muted">ไม่พบห้องตามเงื่อนไขที่เลือก</td>
                 </tr>
             @endforelse
         </tbody>
@@ -274,7 +276,7 @@
     @if ($uninspectedRooms->isNotEmpty())
         <h2>ห้องที่ยังไม่ได้ตรวจในสัปดาห์นี้ ({{ $uninspectedRooms->count() }})</h2>
         <p class="small">
-            {{ $uninspectedRooms->map(fn ($room): string => $room->name.' ('.($room->building?->name ?? '—').')')->implode(', ') }}
+            {{ $uninspectedRooms->map(fn ($room): string => $room->name.' ('.($room->building?->name ?? '—').') — '.($room->inspector?->name ?? 'ยังไม่กำหนด'))->implode(', ') }}
         </p>
     @endif
 

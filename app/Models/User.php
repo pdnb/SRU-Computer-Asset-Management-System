@@ -74,6 +74,11 @@ class User extends Authenticatable implements FilamentUser, HasPasskeys
         return $this->hasMany(RepairHistory::class, 'repaired_by');
     }
 
+    public function inspectedRooms(): HasMany
+    {
+        return $this->hasMany(Room::class, 'inspector_id');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

@@ -296,6 +296,61 @@ class RoomInspectionReportTest extends TestCase
         $this->assertSame(33.3, $service->summary()['coveragePercent']);
     }
 
+    public function test_room_summary_shows_responsible_inspector(): void
+    {
+        $room = $this->makeRoom();
+        $inspector = $this->makeStaff();
+        $inspector->update(['name' => 'ผู้รับผิดชอบรายงาน']);
+        $room->update(['inspector_id' => $inspector->id]);
+        $this->makeInspection($room, '2026-11-24 09:00');
+
+        Livewire::actingAs($this->makeAdmin())
+            ->test(RoomInspectionReport::class)
+            ->assertSee('ผู้รับผิดชอบตรวจห้อง')
+            ->assertSee('ผู้รับผิดชอบรายงาน');
+    }
+
+    public function test_uninspected_rooms_carry_responsible_inspector(): void
+    {
+        $room = $this->makeRoom();
+        $inspector = $this->makeStaff();
+        $inspector->update(['name' => 'ผู้รับผิดชอบห้องที่ยังไม่ตรวจ']);
+        $room->update(['inspector_id' => $inspector->id]);
+
+        $uninspected = $this->service()->uninspectedRooms()->firstWhere('id', $room->id);
+
+        $this->assertNotNull($uninspected);
+        $this->assertSame('ผู้รับผิดชอบห้องที่ยังไม่ตรวจ', $uninspected->inspector?->name);
+    }
+
+    public function test_pdf_view_shows_responsible_inspector(): void
+    {
+        $room = $this->makeRoom();
+        $inspector = $this->makeStaff();
+        $inspector->update(['name' => 'ผู้รับผิดชอบใน PDF']);
+        $room->update(['inspector_id' => $inspector->id]);
+        $this->makeInspection($room, '2026-11-24 09:00');
+
+        $service = $this->service();
+
+        $html = view('reports.room-inspection-pdf', [
+            'summary' => $service->summary(),
+            'previousSummary' => $service->previousWeekSummary(),
+            'dailyBreakdown' => $service->dailyBreakdown(),
+            'assetOutcomeCounts' => $service->assetOutcomeCounts(),
+            'facilityOutcomeCounts' => $service->facilityOutcomeCounts(),
+            'roomRows' => $service->roomRows(),
+            'uninspectedRooms' => $service->uninspectedRooms(),
+            'discrepancies' => $service->discrepancies(),
+            'weekLabel' => $service->weekLabel(),
+            'scopeLabel' => $service->scopeLabel(),
+            'generatedAt' => now(),
+        ])->render();
+
+        $this->assertStringContainsString('ผู้รับผิดชอบตรวจห้อง', $html);
+        $this->assertStringContainsString('ผู้รับผิดชอบใน PDF', $html);
+    }
+
     public function test_admin_can_export_weekly_pdf(): void
     {
         $room = $this->makeRoom();
