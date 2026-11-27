@@ -166,10 +166,11 @@
             <x-slot name="description">เรียงตามจำนวนปัญหาที่พบ</x-slot>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[820px] divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                <table class="w-full min-w-[960px] divide-y divide-gray-200 text-sm dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-800">
                         <tr>
                             <th class="px-4 py-3 text-left font-medium text-gray-700 dark:text-gray-200">ห้อง</th>
+                            <th class="px-4 py-3 text-left font-medium text-gray-700 dark:text-gray-200">ผู้รับผิดชอบตรวจห้อง</th>
                             <th class="px-4 py-3 text-center font-medium text-gray-700 dark:text-gray-200">ตรวจเสร็จ</th>
                             <th class="px-4 py-3 text-left font-medium text-gray-700 dark:text-gray-200">ตรวจล่าสุด</th>
                             <th class="px-4 py-3 text-center font-medium text-gray-700 dark:text-gray-200">ชำรุด</th>
@@ -184,6 +185,9 @@
                                 <td class="px-4 py-3">
                                     <p class="font-medium text-gray-900 dark:text-white">{{ $row['room']->name }}</p>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row['room']->building?->name }}</p>
+                                </td>
+                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300">
+                                    {{ $row['room']->inspector?->name ?? 'ยังไม่กำหนด' }}
                                 </td>
                                 <td class="px-4 py-3 text-center text-gray-700 dark:text-gray-200">
                                     {{ $row['completedCount'] }}
@@ -219,7 +223,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                                <td colspan="8" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                                     ไม่พบห้องตามเงื่อนไขที่เลือก
                                 </td>
                             </tr>
@@ -238,6 +242,7 @@
                         <span wire:key="uninspected-{{ $room->id }}" class="inline-flex items-center gap-1 rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-200">
                             <span class="font-medium">{{ $room->name }}</span>
                             <span class="text-gray-500 dark:text-gray-400">· {{ $room->building?->name }}</span>
+                            <span class="text-gray-500 dark:text-gray-400">· {{ $room->inspector?->name ?? 'ยังไม่กำหนดผู้รับผิดชอบ' }}</span>
                         </span>
                     @endforeach
                 </div>

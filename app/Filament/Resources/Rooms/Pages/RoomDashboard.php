@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Rooms\Pages;
 use App\Filament\Resources\Rooms\RoomResource;
 use App\Services\RoomDeskCardBuilder;
 use Filament\Actions\Action;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\IconPosition;
@@ -14,7 +15,7 @@ use Illuminate\Contracts\Support\Htmlable;
 
 class RoomDashboard extends Page
 {
-    use \Filament\Resources\Pages\Concerns\InteractsWithRecord;
+    use InteractsWithRecord;
 
     protected static string $resource = RoomResource::class;
 
@@ -31,6 +32,13 @@ class RoomDashboard extends Page
     public function getTitle(): string|Htmlable
     {
         return "แดชบอร์ด — {$this->getRecord()->name}";
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        $inspector = $this->getRecord()->inspector;
+
+        return 'ผู้รับผิดชอบตรวจห้อง: '.($inspector?->name ?? 'ยังไม่กำหนด');
     }
 
     protected function getHeaderActions(): array
@@ -61,13 +69,13 @@ class RoomDashboard extends Page
     protected function getViewData(): array
     {
         return [
-            'groups'            => RoomDeskCardBuilder::groupsForRoom($this->getRecord()),
-            'pageColumns'       => 4,
-            'alignment'         => Alignment::Between,
-            'isIconInlined'     => false,
-            'iconSize'          => IconSize::Small,
-            'iconPosition'      => IconPosition::After,
-            'isSearchable'      => false,
+            'groups' => RoomDeskCardBuilder::groupsForRoom($this->getRecord()),
+            'pageColumns' => 4,
+            'alignment' => Alignment::Between,
+            'isIconInlined' => false,
+            'iconSize' => IconSize::Small,
+            'iconPosition' => IconPosition::After,
+            'isSearchable' => false,
             'searchPlaceholder' => '',
         ];
     }

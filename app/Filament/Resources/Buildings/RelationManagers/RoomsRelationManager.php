@@ -60,6 +60,9 @@ class RoomsRelationManager extends RelationManager
                     ->badge()
                     ->color('warning')
                     ->alignCenter(),
+                TextColumn::make('inspector.name')
+                    ->label('ผู้รับผิดชอบตรวจห้อง')
+                    ->placeholder('ยังไม่กำหนด'),
                 IconColumn::make('is_active')
                     ->label('เปิดใช้งาน')
                     ->boolean()

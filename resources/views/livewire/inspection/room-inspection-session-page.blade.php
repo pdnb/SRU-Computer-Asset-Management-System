@@ -27,6 +27,11 @@
                     {{ $inspection->inspector->name }}
                     · เริ่ม {{ $inspection->started_at->format('d M Y H:i') }}
                 </p>
+                @if ($inspection->room->inspector)
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        ผู้รับผิดชอบตรวจห้อง: {{ $inspection->room->inspector->name }}
+                    </p>
+                @endif
             </div>
             <span class="inline-flex items-center gap-1.5 shrink-0 mt-1 px-2.5 py-1 rounded-full text-xs font-medium ring-1
                 {{ $isEditable ? 'bg-blue-50 text-blue-700 ring-blue-200' : 'bg-slate-100 text-slate-600 ring-slate-200' }}">

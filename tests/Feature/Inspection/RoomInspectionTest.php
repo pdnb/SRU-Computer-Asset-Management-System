@@ -539,6 +539,25 @@ class RoomInspectionTest extends TestCase
             ->assertSee('สิ่งอำนวยความสะดวก');
     }
 
+    public function test_session_page_shows_assigned_room_inspector(): void
+    {
+        $staff = $this->makeStaff();
+        $responsible = User::factory()->staff()->create([
+            'name' => 'ผู้รับผิดชอบตรวจห้องทดสอบ',
+            'is_active' => true,
+        ]);
+
+        $data = $this->makeRoomWithDesk();
+        $data['room']->update(['inspector_id' => $responsible->id]);
+
+        $inspection = StartRoomInspection::start($data['room']->fresh(), $staff);
+
+        Livewire::actingAs($staff)
+            ->test(RoomInspectionSessionPage::class, ['roomInspection' => $inspection])
+            ->assertSee('ผู้รับผิดชอบตรวจห้อง')
+            ->assertSee('ผู้รับผิดชอบตรวจห้องทดสอบ');
+    }
+
     public function test_admin_can_access_filament_inspection_list(): void
     {
         $admin = $this->makeAdmin();

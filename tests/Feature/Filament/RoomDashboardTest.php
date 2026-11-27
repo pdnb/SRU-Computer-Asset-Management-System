@@ -224,12 +224,40 @@ class RoomDashboardTest extends TestCase
         $layout = RoomDeskGridLayout::forRoom($room);
         $chunked = RoomDeskGridLayout::chunkStudents($layout['students']);
 
-        // 12 โต๊ะ / 5 = 3 แถว (แถวสุดท้าย 2 โต๊ะ)
-        $this->assertCount(3, $chunked);
+        // 12 โต๊ะ / 6 คอลัมน์ = 2 แถว
+        $this->assertCount(2, $chunked);
         $this->assertCount(RoomDeskGridLayout::STUDENT_COLUMNS, $chunked->first());
     }
 
     // ─── Dashboard page renders desk numbers ──────────────────────────
+
+    public function test_dashboard_shows_assigned_room_inspector(): void
+    {
+        $admin = $this->makeAdmin();
+        $inspector = User::factory()->staff()->create([
+            'name' => 'ผู้รับผิดชอบแดชบอร์ด',
+            'is_active' => true,
+        ]);
+        $room = $this->makeRoomWithDesks();
+        $room->update(['inspector_id' => $inspector->id]);
+
+        $this->actingAs($admin)
+            ->get("/admin/rooms/{$room->id}/dashboard")
+            ->assertOk()
+            ->assertSee('ผู้รับผิดชอบตรวจห้อง')
+            ->assertSee('ผู้รับผิดชอบแดชบอร์ด');
+    }
+
+    public function test_dashboard_shows_no_inspector_placeholder(): void
+    {
+        $admin = $this->makeAdmin();
+        $room = $this->makeRoomWithDesks();
+
+        $this->actingAs($admin)
+            ->get("/admin/rooms/{$room->id}/dashboard")
+            ->assertOk()
+            ->assertSee('ผู้รับผิดชอบตรวจห้อง: ยังไม่กำหนด');
+    }
 
     public function test_dashboard_renders_desk_numbers_in_html(): void
     {

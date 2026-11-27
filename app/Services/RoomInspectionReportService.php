@@ -217,7 +217,11 @@ class RoomInspectionReportService
 
         if ($extraRoomIds->isNotEmpty()) {
             $rooms = $rooms->concat(
-                Room::query()->with('building')->whereIn('id', $extraRoomIds)->orderBy('ordering')->get()
+                Room::query()
+                    ->with(['building', 'inspector:id,name'])
+                    ->whereIn('id', $extraRoomIds)
+                    ->orderBy('ordering')
+                    ->get()
             );
         }
 
@@ -542,7 +546,7 @@ class RoomInspectionReportService
             ->where('is_active', true)
             ->when($this->buildingId, fn (Builder $query) => $query->where('building_id', $this->buildingId))
             ->when($this->roomId, fn (Builder $query) => $query->where('id', $this->roomId))
-            ->with('building')
+            ->with(['building', 'inspector:id,name'])
             ->orderBy('building_id')
             ->orderBy('ordering')
             ->get();

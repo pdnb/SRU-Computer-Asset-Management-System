@@ -30,6 +30,7 @@ class RoomInspectionSessionPage extends Component
 
         $this->inspection = $roomInspection->load([
             'room.building',
+            'room.inspector',
             'inspector',
             'items.desk',
             'items.assets',
@@ -47,6 +48,7 @@ class RoomInspectionSessionPage extends Component
             $this->successMessage = 'ปิดรอบการตรวจเรียบร้อยแล้ว';
             $this->inspection = $this->inspection->fresh([
                 'room.building',
+                'room.inspector',
                 'inspector',
                 'items.desk',
                 'items.assets',
@@ -86,6 +88,7 @@ class RoomInspectionSessionPage extends Component
             $this->successMessage = 'ยกเลิกรอบการตรวจแล้ว';
             $this->inspection = $this->inspection->fresh([
                 'room.building',
+                'room.inspector',
                 'inspector',
                 'items.desk',
                 'items.assets',
