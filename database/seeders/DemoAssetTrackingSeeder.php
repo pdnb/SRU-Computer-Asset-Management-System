@@ -4,9 +4,11 @@ namespace Database\Seeders;
 
 use App\Enums\AssetStatus;
 use App\Enums\AssetType;
+use App\Enums\LocationType;
 use App\Models\Asset;
 use App\Models\Building;
 use App\Models\Desk;
+use App\Models\Location;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -65,6 +67,24 @@ class DemoAssetTrackingSeeder extends Seeder
             $data = require $path;
             $this->seedRoom($building, $data, $index + 1);
             $this->command?->info("Seeded {$data['room']['code']} ({$data['room']['name']})");
+        }
+
+        $this->seedLocations($building);
+    }
+
+    private function seedLocations(Building $building): void
+    {
+        $locations = [
+            ['code' => 'SERVER-1', 'name' => 'ห้อง Server', 'type' => LocationType::ServerRoom, 'building_id' => $building->id],
+            ['code' => 'OFFICE-1', 'name' => 'สำนักงานศูนย์คอมพิวเตอร์', 'type' => LocationType::Office, 'building_id' => $building->id],
+            ['code' => 'CORRIDOR-1', 'name' => 'ทางเดินชั้น 1', 'type' => LocationType::Corridor, 'building_id' => $building->id],
+        ];
+
+        foreach ($locations as $location) {
+            Location::query()->updateOrCreate(
+                ['code' => $location['code']],
+                $location + ['is_active' => true],
+            );
         }
     }
 

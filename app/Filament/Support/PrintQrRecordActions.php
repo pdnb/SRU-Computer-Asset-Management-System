@@ -30,6 +30,25 @@ class PrintQrRecordActions
     /**
      * @return array<int, Action>
      */
+    public static function forEquipment(int $equipmentId): array
+    {
+        return [
+            self::instantAction(
+                name: 'printQr',
+                url: QrPrintUrlBuilder::forEquipment($equipmentId),
+            ),
+            self::optionsAction(
+                name: 'printQrOptions',
+                heading: 'ตั้งค่าก่อนพิมพ์ QR ครุภัณฑ์',
+                type: QrPrintTemplateType::Asset,
+                urlResolver: fn (array $data): string => QrPrintUrlBuilder::forEquipment($equipmentId, $data),
+            ),
+        ];
+    }
+
+    /**
+     * @return array<int, Action>
+     */
     public static function forDesk(int $deskId): array
     {
         return [

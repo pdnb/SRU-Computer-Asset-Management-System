@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\QrPrintTemplateType;
 use App\Models\Asset;
 use App\Models\Desk;
+use App\Models\Equipment;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
@@ -16,7 +17,9 @@ class QrPrintPlaceholderResolver
     public function resolve(QrPrintTemplateType $type, Model $model): array
     {
         return match ($type) {
-            QrPrintTemplateType::Asset => $this->resolveAsset($this->asAsset($model)),
+            QrPrintTemplateType::Asset => $model instanceof Equipment
+                ? $this->resolveEquipment($model)
+                : $this->resolveAsset($this->asAsset($model)),
             QrPrintTemplateType::Desk => $this->resolveDesk($this->asDesk($model)),
         };
     }
@@ -32,6 +35,21 @@ class QrPrintPlaceholderResolver
             'brand' => $asset->brand ?? '',
             'model' => $asset->model ?? '',
             'url' => QrCodeGenerator::assetUrl($asset->qr_token),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function resolveEquipment(Equipment $equipment): array
+    {
+        return [
+            'asset_code' => $equipment->asset_code,
+            'type' => $equipment->category->label(),
+            'brand' => $equipment->brand ?? '',
+            'model' => $equipment->model ?? '',
+            'place' => $equipment->placeLabel(),
+            'url' => QrCodeGenerator::equipmentUrl($equipment->qr_token),
         ];
     }
 

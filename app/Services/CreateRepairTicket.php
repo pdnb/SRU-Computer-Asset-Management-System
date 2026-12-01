@@ -6,18 +6,19 @@ use App\Enums\AssetStatus;
 use App\Enums\RepairTicketSource;
 use App\Models\Asset;
 use App\Models\Desk;
+use App\Models\Equipment;
 use App\Models\RepairTicket;
 use Illuminate\Support\Facades\DB;
 
 class CreateRepairTicket
 {
     /**
-     * Create a repair ticket for the given asset.
+     * Create a repair ticket for the given asset or equipment.
      *
      * Returns the new RepairTicket, or null if a duplicate open ticket already exists.
      */
     public static function create(
-        Asset $asset,
+        Asset|Equipment $asset,
         string $symptom,
         RepairTicketSource $source,
         ?Desk $desk = null,
@@ -34,16 +35,17 @@ class CreateRepairTicket
             $ticketNo = self::generateTicketNo();
 
             $ticket = RepairTicket::create([
-                'ticket_no'        => $ticketNo,
-                'asset_id'         => $asset->id,
-                'desk_id'          => $desk?->id,
-                'status'           => 'reported',
-                'source'           => $source->value,
-                'symptom'          => $symptom,
-                'reporter_name'    => $reporterName,
+                'ticket_no' => $ticketNo,
+                'asset_id' => $asset instanceof Asset ? $asset->id : null,
+                'equipment_id' => $asset instanceof Equipment ? $asset->id : null,
+                'desk_id' => $desk?->id,
+                'status' => 'reported',
+                'source' => $source->value,
+                'symptom' => $symptom,
+                'reporter_name' => $reporterName,
                 'reporter_contact' => $reporterContact,
-                'reported_by'      => $reportedBy,
-                'reported_at'      => now(),
+                'reported_by' => $reportedBy,
+                'reported_at' => now(),
             ]);
 
             // Auto-transition asset to "damaged" if it was in service
@@ -60,12 +62,12 @@ class CreateRepairTicket
         $date = now()->format('Ymd');
         $prefix = "RT-{$date}-";
 
-        $last = RepairTicket::where('ticket_no', 'like', $prefix . '%')
+        $last = RepairTicket::where('ticket_no', 'like', $prefix.'%')
             ->orderByDesc('ticket_no')
             ->value('ticket_no');
 
         $seq = $last ? ((int) substr($last, -4)) + 1 : 1;
 
-        return $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
     }
 }

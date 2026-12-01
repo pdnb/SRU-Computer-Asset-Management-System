@@ -26,16 +26,21 @@ class QrCodeGenerator
     {
         $svg = static::svg($url, $size);
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     public static function deskUrl(string $qrToken): string
     {
-        return url('/d/' . $qrToken);
+        return url('/d/'.$qrToken);
     }
 
     public static function assetUrl(string $qrToken): string
     {
-        return url('/a/' . $qrToken);
+        return url('/a/'.$qrToken);
+    }
+
+    public static function equipmentUrl(string $qrToken): string
+    {
+        return url('/e/'.$qrToken);
     }
 }

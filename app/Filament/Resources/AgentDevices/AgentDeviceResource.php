@@ -29,7 +29,7 @@ class AgentDeviceResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'ครุภัณฑ์';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedComputerDesktop;
 

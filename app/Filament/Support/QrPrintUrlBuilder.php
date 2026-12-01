@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Models\Asset;
 use App\Models\Desk;
+use App\Models\Equipment;
 use Illuminate\Database\Eloquent\Collection;
 
 class QrPrintUrlBuilder
@@ -16,6 +17,51 @@ class QrPrintUrlBuilder
     {
         return route('qr.print.assets', array_merge(
             ['ids' => $records->pluck('id')->implode(',')],
+            self::queryParams($options),
+        ));
+    }
+
+    /**
+     * @param  Collection<int, Equipment>  $records
+     * @param  array<string, mixed>|null  $options
+     */
+    public static function forEquipmentList(Collection $records, ?array $options = null): string
+    {
+        return route('qr.print.equipment.list', array_merge(
+            ['ids' => $records->pluck('id')->implode(',')],
+            self::queryParams($options),
+        ));
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $options
+     */
+    public static function forEquipment(int $equipmentId, ?array $options = null): string
+    {
+        return route('qr.print.equipment', array_merge(
+            ['equipment' => $equipmentId],
+            self::queryParams($options),
+        ));
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $options
+     */
+    public static function forRoomEquipment(int $roomId, ?array $options = null): string
+    {
+        return route('qr.print.equipment.list', array_merge(
+            ['room' => $roomId],
+            self::queryParams($options),
+        ));
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $options
+     */
+    public static function forLocationEquipment(int $locationId, ?array $options = null): string
+    {
+        return route('qr.print.equipment.list', array_merge(
+            ['location' => $locationId],
             self::queryParams($options),
         ));
     }

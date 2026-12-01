@@ -13,11 +13,11 @@ class StartRepairTicket
     {
         DB::transaction(function () use ($ticket) {
             $ticket->update([
-                'status'     => RepairTicketStatus::InProgress,
+                'status' => RepairTicketStatus::InProgress,
                 'started_at' => now(),
             ]);
 
-            $ticket->asset->update(['status' => AssetStatus::Repairing]);
+            ($ticket->asset ?? $ticket->equipment)->update(['status' => AssetStatus::Repairing]);
         });
     }
 }

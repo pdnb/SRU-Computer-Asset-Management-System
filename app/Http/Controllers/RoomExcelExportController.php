@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\RoomAssetsExport;
+use App\Exports\RoomAssetsWorkbookExport;
 use App\Exports\RoomDesksExport;
 use App\Models\Room;
 use App\Support\RoomListQuery;
@@ -44,7 +44,7 @@ class RoomExcelExportController extends Controller
                 "desks-{$suffix}.xlsx",
             ),
             'assets' => Excel::download(
-                new RoomAssetsExport($roomIds, $includeUnassigned),
+                new RoomAssetsWorkbookExport($roomIds, $includeUnassigned),
                 "assets-{$suffix}.xlsx",
             ),
         };

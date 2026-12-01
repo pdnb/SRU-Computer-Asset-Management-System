@@ -61,6 +61,11 @@ class Room extends Model
         return $this->desks()->where('is_active', true);
     }
 
+    public function equipment(): HasMany
+    {
+        return $this->hasMany(Equipment::class);
+    }
+
     public function inspections(): HasMany
     {
         return $this->hasMany(RoomInspection::class);

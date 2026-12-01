@@ -25,6 +25,11 @@ class Building extends Model
         return $this->hasMany(Room::class)->orderBy('ordering');
     }
 
+    public function locations(): HasMany
+    {
+        return $this->hasMany(Location::class);
+    }
+
     public function activeRooms(): HasMany
     {
         return $this->rooms()->where('is_active', true);
