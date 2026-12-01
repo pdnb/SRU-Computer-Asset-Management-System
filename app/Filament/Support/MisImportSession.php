@@ -11,7 +11,7 @@ class MisImportSession
      */
     public static function store(array $formData): void
     {
-        session([self::SESSION_KEY => $formData]);
+        session([static::SESSION_KEY => $formData]);
     }
 
     /**
@@ -19,14 +19,14 @@ class MisImportSession
      */
     public static function get(): ?array
     {
-        $payload = session(self::SESSION_KEY);
+        $payload = session(static::SESSION_KEY);
 
         return is_array($payload) ? $payload : null;
     }
 
     public static function forget(): void
     {
-        session()->forget(self::SESSION_KEY);
+        session()->forget(static::SESSION_KEY);
     }
 
     public static function has(): bool

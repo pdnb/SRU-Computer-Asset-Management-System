@@ -6,6 +6,8 @@ use App\Data\QrPrintSheetSettings;
 use App\Enums\QrPrintTemplateType;
 use App\Models\Asset;
 use App\Models\Desk;
+use App\Models\Equipment;
+use App\Models\Location;
 use App\Models\QrPrintTemplate;
 use App\Models\Room;
 use App\Services\QrTemplateRenderer;
@@ -43,6 +45,32 @@ class QrPrintController extends Controller
         );
     }
 
+    public function equipment(Equipment $equipment): Response
+    {
+        return $this->streamForType(
+            QrPrintTemplateType::Asset,
+            collect([$equipment]),
+            request(),
+            "qr-equipment-{$equipment->id}.pdf",
+        );
+    }
+
+    public function equipmentList(Request $request): Response
+    {
+        $equipment = $this->resolveEquipment($request);
+
+        if ($equipment->isEmpty()) {
+            abort(404, 'ไม่พบครุภัณฑ์ที่ระบุ');
+        }
+
+        return $this->streamForType(
+            QrPrintTemplateType::Asset,
+            $equipment,
+            $request,
+            'qr-equipment.pdf',
+        );
+    }
+
     public function desks(Request $request): Response
     {
         $desks = $this->resolveDesks($request);
@@ -76,7 +104,7 @@ class QrPrintController extends Controller
     }
 
     /**
-     * @param  Collection<int, Asset|Desk>  $models
+     * @param  Collection<int, Asset|Desk|Equipment>  $models
      */
     private function streamForType(
         QrPrintTemplateType $type,
@@ -141,6 +169,37 @@ class QrPrintController extends Controller
             $ids = $this->parseIds($request->string('ids'));
 
             return Asset::whereIn('id', $ids)
+                ->orderBy('asset_code')
+                ->get();
+        }
+
+        abort(404);
+    }
+
+    private function resolveEquipment(Request $request)
+    {
+        if ($request->filled('room')) {
+            $room = Room::findOrFail($request->integer('room'));
+
+            return Equipment::where('room_id', $room->id)
+                ->orderBy('asset_code')
+                ->limit(self::MAX_ITEMS)
+                ->get();
+        }
+
+        if ($request->filled('location')) {
+            $location = Location::findOrFail($request->integer('location'));
+
+            return Equipment::where('location_id', $location->id)
+                ->orderBy('asset_code')
+                ->limit(self::MAX_ITEMS)
+                ->get();
+        }
+
+        if ($request->filled('ids')) {
+            $ids = $this->parseIds($request->string('ids'));
+
+            return Equipment::whereIn('id', $ids)
                 ->orderBy('asset_code')
                 ->get();
         }

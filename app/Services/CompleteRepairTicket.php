@@ -21,22 +21,23 @@ class CompleteRepairTicket
         return DB::transaction(function () use ($ticket, $actionsTaken, $partsUsed, $cost, $statusAfter, $repairedBy) {
             $history = RepairHistory::create([
                 'repair_ticket_id' => $ticket->id,
-                'asset_id'         => $ticket->asset_id,
-                'symptom'          => $ticket->symptom,
-                'actions_taken'    => $actionsTaken,
-                'parts_used'       => $partsUsed ?: null,
-                'cost'             => $cost,
-                'status_after'     => $statusAfter,
-                'repaired_by'      => $repairedBy,
-                'repaired_at'      => now(),
+                'asset_id' => $ticket->asset_id,
+                'equipment_id' => $ticket->equipment_id,
+                'symptom' => $ticket->symptom,
+                'actions_taken' => $actionsTaken,
+                'parts_used' => $partsUsed ?: null,
+                'cost' => $cost,
+                'status_after' => $statusAfter,
+                'repaired_by' => $repairedBy,
+                'repaired_at' => now(),
             ]);
 
             $ticket->update([
-                'status'       => RepairTicketStatus::Completed,
+                'status' => RepairTicketStatus::Completed,
                 'completed_at' => now(),
             ]);
 
-            UpdateAssetStatus::update($ticket->asset, $statusAfter);
+            UpdateAssetStatus::update($ticket->asset ?? $ticket->equipment, $statusAfter);
 
             return $history;
         });

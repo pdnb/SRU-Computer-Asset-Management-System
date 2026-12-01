@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'repair_ticket_id',
     'asset_id',
+    'equipment_id',
     'symptom',
     'actions_taken',
     'parts_used',
@@ -40,6 +41,11 @@ class RepairHistory extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(Asset::class);
+    }
+
+    public function equipment(): BelongsTo
+    {
+        return $this->belongsTo(Equipment::class);
     }
 
     public function technician(): BelongsTo

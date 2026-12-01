@@ -11,11 +11,12 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
 /**
  * @implements WithMapping<Asset>
  */
-class RoomAssetsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
+class RoomAssetsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithTitle
 {
     /**
      * @param  list<int>  $roomIds
@@ -24,6 +25,11 @@ class RoomAssetsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithM
         public array $roomIds,
         public bool $includeUnassigned = true,
     ) {}
+
+    public function title(): string
+    {
+        return 'ครุภัณฑ์คอมพิวเตอร์';
+    }
 
     public function query(): Builder
     {

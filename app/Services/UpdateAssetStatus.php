@@ -4,10 +4,11 @@ namespace App\Services;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\Equipment;
 
 class UpdateAssetStatus
 {
-    public static function update(Asset $asset, AssetStatus $newStatus): void
+    public static function update(Asset|Equipment $asset, AssetStatus $newStatus): void
     {
         $data = ['status' => $newStatus];
 

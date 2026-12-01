@@ -21,7 +21,7 @@ class OpenRepairTicketsTable extends TableWidget
         return $table
             ->query(fn (): Builder => RepairTicket::query()
                 ->open()
-                ->with(['asset', 'desk.room.building', 'assignee'])
+                ->with(['asset', 'equipment', 'desk.room.building', 'assignee'])
                 ->orderByDesc('reported_at')
                 ->limit(10))
             ->heading('ใบงานซ่อมที่เปิดอยู่')
@@ -32,8 +32,9 @@ class OpenRepairTicketsTable extends TableWidget
                 TextColumn::make('ticket_no')
                     ->label('เลขที่')
                     ->searchable(),
-                TextColumn::make('asset.asset_code')
-                    ->label('ครุภัณฑ์'),
+                TextColumn::make('subject_code')
+                    ->label('ครุภัณฑ์')
+                    ->placeholder('—'),
                 TextColumn::make('desk')
                     ->label('โต๊ะ')
                     ->getStateUsing(fn (RepairTicket $record): string => $record->desk

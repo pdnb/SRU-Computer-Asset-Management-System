@@ -27,49 +27,7 @@ class MisImportFormSchema
         $defaults = config('mis_import.split_defaults', []);
 
         return [
-            Section::make('กรองข้อมูลจาก MIS')
-                ->description('ต้องระบุตัวกรองอย่างน้อย 1 ตัว')
-                ->schema([
-                    TextInput::make('assetcode')
-                        ->label('รหัสครุภัณฑ์ (ค้นหา)')
-                        ->placeholder('เช่น 69-21-410000'),
-                    Select::make('slcode')
-                        ->label('คลังพัสดุ')
-                        ->options(fn (): array => app(MisStockLocationOptions::class)->forSelect())
-                        ->searchable()
-                        ->preload()
-                        ->placeholder('— เลือกคลังพัสดุ —')
-                        ->native(false)
-                        ->helperText(function (): ?string {
-                            $options = app(MisStockLocationOptions::class)->forSelect();
-
-                            return $options === []
-                                ? 'ไม่สามารถโหลดรายการคลังพัสดุจาก PROMIS — ตรวจสอบการเชื่อมต่อ Oracle'
-                                : null;
-                        }),
-                    DatePicker::make('received_from')
-                        ->label('วันที่รับตั้งแต่')
-                        ->displayFormat('d/m/Y'),
-                    DatePicker::make('received_to')
-                        ->label('วันที่รับถึง')
-                        ->displayFormat('d/m/Y'),
-                    Select::make('assetstatus')
-                        ->label('สถานะครุภัณฑ์ใน MIS (assetstatus)')
-                        ->options(config('mis_import.assetstatus_options', []))
-                        ->placeholder('— ทั้งหมด —')
-                        ->native(false),
-                    Select::make('default_status')
-                        ->label('สถานะที่กำหนดให้ครุภัณฑ์ใหม่')
-                        ->options(AssetStatus::labels())
-                        ->default(AssetStatus::InService->value)
-                        ->required()
-                        ->native(false),
-                    Toggle::make('update_existing')
-                        ->label('อัปเดตครุภัณฑ์ที่นำเข้าแล้ว')
-                        ->default(true)
-                        ->helperText('ปิด = ข้าม record ที่มี mis_asset_id แล้ว'),
-                ])
-                ->columns(2),
+            self::filterSection(),
 
             Section::make('การแยกเคส / หน้าจอ')
                 ->schema([
@@ -133,6 +91,53 @@ class MisImportFormSchema
                         ->content(fn (): string => new HtmlString(self::fieldMappingSummary())),
                 ]),
         ];
+    }
+
+    public static function filterSection(): Section
+    {
+        return Section::make('กรองข้อมูลจาก MIS')
+            ->description('ต้องระบุตัวกรองอย่างน้อย 1 ตัว')
+            ->schema([
+                TextInput::make('assetcode')
+                    ->label('รหัสครุภัณฑ์ (ค้นหา)')
+                    ->placeholder('เช่น 69-21-410000'),
+                Select::make('slcode')
+                    ->label('คลังพัสดุ')
+                    ->options(fn (): array => app(MisStockLocationOptions::class)->forSelect())
+                    ->searchable()
+                    ->preload()
+                    ->placeholder('— เลือกคลังพัสดุ —')
+                    ->native(false)
+                    ->helperText(function (): ?string {
+                        $options = app(MisStockLocationOptions::class)->forSelect();
+
+                        return $options === []
+                            ? 'ไม่สามารถโหลดรายการคลังพัสดุจาก PROMIS — ตรวจสอบการเชื่อมต่อ Oracle'
+                            : null;
+                    }),
+                DatePicker::make('received_from')
+                    ->label('วันที่รับตั้งแต่')
+                    ->displayFormat('d/m/Y'),
+                DatePicker::make('received_to')
+                    ->label('วันที่รับถึง')
+                    ->displayFormat('d/m/Y'),
+                Select::make('assetstatus')
+                    ->label('สถานะครุภัณฑ์ใน MIS (assetstatus)')
+                    ->options(config('mis_import.assetstatus_options', []))
+                    ->placeholder('— ทั้งหมด —')
+                    ->native(false),
+                Select::make('default_status')
+                    ->label('สถานะที่กำหนดให้ครุภัณฑ์ใหม่')
+                    ->options(AssetStatus::labels())
+                    ->default(AssetStatus::InService->value)
+                    ->required()
+                    ->native(false),
+                Toggle::make('update_existing')
+                    ->label('อัปเดตครุภัณฑ์ที่นำเข้าแล้ว')
+                    ->default(true)
+                    ->helperText('ปิด = ข้าม record ที่มี mis_asset_id แล้ว'),
+            ])
+            ->columns(2);
     }
 
     public static function fieldMappingSummary(): string

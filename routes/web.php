@@ -17,6 +17,7 @@ use App\Livewire\Inspection\RoomInspectionFacilityPage;
 use App\Livewire\Inspection\RoomInspectionSessionPage;
 use App\Livewire\Qr\ScanAssetPage;
 use App\Livewire\Qr\ScanDeskPage;
+use App\Livewire\Qr\ScanEquipmentPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Spatie\LaravelPasskeys\Http\Controllers\GeneratePasskeyAuthenticationOptionsController;
@@ -55,6 +56,8 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/account/passkeys', PasskeySettingsPage::class)->name('qr.passkeys');
     Route::get('/a/{asset:qr_token}', ScanAssetPage::class)->name('qr.asset');
     Route::get('/qr/asset/{asset:qr_token}.svg', [QrImageController::class, 'asset'])->name('qr.asset.image');
+    Route::get('/e/{equipment:qr_token}', ScanEquipmentPage::class)->name('qr.equipment');
+    Route::get('/qr/equipment/{equipment:qr_token}.svg', [QrImageController::class, 'equipment'])->name('qr.equipment.image');
 
     Route::get('/inspect/rooms/{room}/start', StartRoomInspectionController::class)->name('inspection.start');
     Route::get('/inspect/sessions/{roomInspection}', RoomInspectionSessionPage::class)->name('inspection.session');
@@ -91,6 +94,10 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/print/asset/{asset}', [QrPrintController::class, 'asset'])->name('qr.print.asset');
     Route::get('/print/desks', [QrPrintController::class, 'desks'])->name('qr.print.desks');
     Route::get('/print/assets', [QrPrintController::class, 'assets'])->name('qr.print.assets');
+    Route::get('/print/equipment/{equipment}', [QrPrintController::class, 'equipment'])
+        ->whereNumber('equipment')
+        ->name('qr.print.equipment');
+    Route::get('/print/equipment', [QrPrintController::class, 'equipmentList'])->name('qr.print.equipment.list');
 });
 
 /*
