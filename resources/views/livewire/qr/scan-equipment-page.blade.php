@@ -107,6 +107,25 @@
         </div>
     </div>
 
+    {{-- ===== IMAGES ===== --}}
+    @if ($equipment->images->isNotEmpty())
+        <section class="mb-5">
+            <h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+                รูปภาพ
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">{{ $equipment->images->count() }}</span>
+            </h2>
+            <div class="grid grid-cols-3 gap-2">
+                @foreach ($equipment->images as $image)
+                    <a href="{{ $image->url() }}" target="_blank" rel="noopener"
+                        class="block aspect-square overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200/80">
+                        <img src="{{ $image->url() }}" alt="รูปภาพครุภัณฑ์ {{ $equipment->asset_code }}" loading="lazy"
+                            class="w-full h-full object-cover" />
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- ===== OPEN TICKETS ===== --}}
     @php
         $openTickets = $equipment->repairTickets->filter(fn ($t) => $t->status->isOpen());

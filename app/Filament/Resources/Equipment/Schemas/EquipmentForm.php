@@ -6,10 +6,13 @@ use App\Enums\AssetStatus;
 use App\Enums\EquipmentCategory;
 use App\Filament\Support\EnumOptions;
 use App\Models\Equipment;
+use App\Models\EquipmentImage;
 use App\Services\QrCodeGenerator;
+use App\Services\SyncEquipmentImages;
 use App\Support\EquipmentPlaceOptions;
 use App\Support\MisAssetStatus;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -114,6 +117,29 @@ class EquipmentForm
                             ->maxLength(17),
                     ])
                     ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('รูปภาพ')
+                    ->description('อัปโหลดได้หลายรูป (JPG, PNG, WebP ไม่เกิน 5 MB ต่อรูป) ลากเพื่อเรียงลำดับได้')
+                    ->schema([
+                        FileUpload::make('images')
+                            ->label('รูปภาพครุภัณฑ์')
+                            ->image()
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
+                            ->maxSize(5120)
+                            ->disk(EquipmentImage::DISK)
+                            ->directory(EquipmentImage::DIRECTORY)
+                            ->storeFiles(false)
+                            ->dehydrated(false)
+                            ->afterStateHydrated(function (FileUpload $component, ?Equipment $record): void {
+                                $component->state($record?->images->pluck('path')->all() ?? []);
+                            })
+                            ->saveRelationshipsUsing(function (Equipment $record, mixed $state): void {
+                                SyncEquipmentImages::sync($record, $state);
+                            })
+                            ->columnSpanFull(),
+                    ])
                     ->columnSpanFull(),
                 Section::make('QR Code')
                     ->schema([

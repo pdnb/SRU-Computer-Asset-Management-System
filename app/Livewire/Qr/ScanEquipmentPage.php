@@ -239,6 +239,7 @@ class ScanEquipmentPage extends Component
             'repairHistories.technician',
             'repairTickets' => fn ($query) => $query->latest()->limit(10),
             'repairTickets.assignee',
+            'images',
             'movements' => fn ($query) => $query->with(['fromRoom', 'toRoom', 'fromLocation', 'toLocation', 'mover'])->latest('moved_at')->limit(10),
         ]);
     }
