@@ -7,6 +7,7 @@ use App\Enums\RepairTicketStatus;
 use App\Enums\UserRole;
 use App\Livewire\Qr\ScanEquipmentPage;
 use App\Models\Equipment;
+use App\Models\EquipmentImage;
 use App\Models\Location;
 use App\Models\RepairTicket;
 use App\Models\Room;
@@ -15,6 +16,7 @@ use App\Services\QrCodeGenerator;
 use App\Services\QrPrintPlaceholderResolver;
 use Database\Seeders\QrPrintTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -237,6 +239,24 @@ class EquipmentQrTest extends TestCase
         ]);
 
         $component->assertSee('SERVER-1');
+    }
+
+    public function test_scan_page_shows_equipment_images(): void
+    {
+        Storage::fake(EquipmentImage::DISK);
+        $equipment = Equipment::factory()->create();
+        $image = EquipmentImage::factory()->for($equipment)->create();
+
+        Livewire::actingAs($this->makeStaff())
+            ->test(ScanEquipmentPage::class, ['equipment' => $equipment])
+            ->assertSee($image->url());
+    }
+
+    public function test_scan_page_hides_image_section_when_no_images(): void
+    {
+        Livewire::actingAs($this->makeStaff())
+            ->test(ScanEquipmentPage::class, ['equipment' => Equipment::factory()->create()])
+            ->assertDontSee('รูปภาพ');
     }
 
     public function test_scan_page_shows_current_location(): void

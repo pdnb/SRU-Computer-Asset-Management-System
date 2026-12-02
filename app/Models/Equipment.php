@@ -46,6 +46,10 @@ class Equipment extends Model
                 $equipment->qr_token = (string) Str::uuid();
             }
         });
+
+        static::forceDeleting(function (Equipment $equipment) {
+            $equipment->images()->get()->each(fn (EquipmentImage $image) => $image->delete());
+        });
     }
 
     protected function casts(): array
@@ -86,6 +90,11 @@ class Equipment extends Model
     public function movements(): HasMany
     {
         return $this->hasMany(EquipmentMovement::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(EquipmentImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
     /**
