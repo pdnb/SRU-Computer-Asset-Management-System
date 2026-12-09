@@ -56,6 +56,8 @@ class ScanEquipmentPage extends Component
 
     public function openReportForm(): void
     {
+        $this->authorizeStaffAction();
+
         $this->showReportForm = true;
         $this->successMessage = '';
         $this->errorMessage = '';
@@ -69,6 +71,8 @@ class ScanEquipmentPage extends Component
 
     public function submitReport(): void
     {
+        $this->authorizeStaffAction();
+
         $this->validate(['symptom' => ['required', 'string', 'max:1000']]);
 
         $source = auth()->user()->isAdmin()
@@ -96,6 +100,8 @@ class ScanEquipmentPage extends Component
 
     public function updateStatus(string $status): void
     {
+        $this->authorizeStaffAction();
+
         $enum = AssetStatus::tryFrom($status);
 
         if (! $enum) {
@@ -109,6 +115,8 @@ class ScanEquipmentPage extends Component
 
     public function openMoveForm(): void
     {
+        $this->authorizeStaffAction();
+
         $this->showMoveForm = true;
         $this->movePlace = '';
         $this->moveReason = '';
@@ -132,6 +140,8 @@ class ScanEquipmentPage extends Component
 
     public function submitMove(): void
     {
+        $this->authorizeStaffAction();
+
         $this->validate([
             'movePlace' => ['required'],
             'moveReason' => ['required', 'string', 'max:1000'],
@@ -160,6 +170,8 @@ class ScanEquipmentPage extends Component
 
     public function startTicket(int $ticketId): void
     {
+        $this->authorizeStaffAction();
+
         $ticket = $this->equipment->repairTickets->firstWhere('id', $ticketId);
 
         if (! $ticket) {
@@ -173,6 +185,8 @@ class ScanEquipmentPage extends Component
 
     public function openCompleteForm(int $ticketId): void
     {
+        $this->authorizeStaffAction();
+
         $this->completeTicketId = $ticketId;
         $this->showCompleteForm = true;
         $this->actionsTaken = '';
@@ -190,6 +204,8 @@ class ScanEquipmentPage extends Component
 
     public function submitComplete(): void
     {
+        $this->authorizeStaffAction();
+
         $this->validate([
             'actionsTaken' => ['required', 'string', 'max:2000'],
             'partsUsed' => ['nullable', 'string', 'max:500'],
@@ -228,7 +244,21 @@ class ScanEquipmentPage extends Component
 
     public function render(): View
     {
-        return view('livewire.qr.scan-equipment-page');
+        return view('livewire.qr.scan-equipment-page', [
+            'canManage' => $this->canManage(),
+        ]);
+    }
+
+    private function canManage(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && $user->is_active && $user->canRepairAssets();
+    }
+
+    private function authorizeStaffAction(): void
+    {
+        abort_unless($this->canManage(), 403);
     }
 
     private function loadEquipment(Equipment $equipment): Equipment
