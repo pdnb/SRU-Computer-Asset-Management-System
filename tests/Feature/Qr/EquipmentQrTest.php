@@ -29,19 +29,91 @@ class EquipmentQrTest extends TestCase
         return User::factory()->create(['role' => UserRole::Staff, 'is_active' => true]);
     }
 
-    public function test_guest_is_redirected_to_login(): void
+    public function test_guest_can_view_public_page_without_management_controls(): void
     {
-        $equipment = Equipment::factory()->printer()->create();
+        $equipment = Equipment::factory()->printer()->create([
+            'asset_code' => 'PRN-PUB',
+            'name' => 'เครื่องพิมพ์ทดสอบ',
+            'serial_number' => 'SN-12345',
+            'ip_address' => '10.0.0.15',
+            'mac_address' => 'AA:BB:CC:DD:EE:FF',
+        ]);
+        RepairTicket::factory()->create([
+            'asset_id' => null,
+            'equipment_id' => $equipment->id,
+            'symptom' => 'อาการลับภายใน',
+        ]);
 
-        $this->get("/e/{$equipment->qr_token}")->assertRedirectToRoute('qr.login');
+        $this->get("/e/{$equipment->qr_token}")
+            ->assertOk()
+            ->assertSee('PRN-PUB')
+            ->assertSee('เครื่องพิมพ์ทดสอบ')
+            ->assertSee('SN-12345')
+            ->assertSee('10.0.0.15')
+            ->assertSee('AA:BB:CC:DD:EE:FF')
+            ->assertDontSee('สร้างใบงานซ่อม')
+            ->assertDontSee('ย้ายตำแหน่ง')
+            ->assertDontSee('เปลี่ยนสถานะ')
+            ->assertDontSee('อาการลับภายใน')
+            ->assertDontSee('ประวัติการซ่อม');
     }
 
-    public function test_regular_user_gets_403(): void
+    public function test_unknown_token_returns_404(): void
+    {
+        $this->get('/e/not-a-real-token')->assertNotFound();
+    }
+
+    public function test_regular_user_sees_public_page_without_controls(): void
     {
         $user = User::factory()->create(['role' => UserRole::User, 'is_active' => true]);
+        $equipment = Equipment::factory()->printer()->create(['asset_code' => 'PRN-USR']);
+
+        $this->actingAs($user)
+            ->get("/e/{$equipment->qr_token}")
+            ->assertOk()
+            ->assertSee('PRN-USR')
+            ->assertDontSee('สร้างใบงานซ่อม');
+    }
+
+    public function test_staff_sees_management_controls(): void
+    {
         $equipment = Equipment::factory()->printer()->create();
 
-        $this->actingAs($user)->get("/e/{$equipment->qr_token}")->assertForbidden();
+        $this->actingAs($this->makeStaff())
+            ->get("/e/{$equipment->qr_token}")
+            ->assertOk()
+            ->assertSee('สร้างใบงานซ่อม')
+            ->assertSee('ประวัติการซ่อม');
+    }
+
+    public function test_guest_cannot_run_management_actions(): void
+    {
+        $equipment = Equipment::factory()->printer()->create();
+
+        Livewire::test(ScanEquipmentPage::class, ['equipment' => $equipment])
+            ->call('updateStatus', AssetStatus::Spare->value)
+            ->assertForbidden();
+
+        Livewire::test(ScanEquipmentPage::class, ['equipment' => $equipment])
+            ->set('symptom', 'x')
+            ->call('submitReport')
+            ->assertForbidden();
+
+        $this->assertSame(AssetStatus::InService, $equipment->fresh()->status);
+        $this->assertDatabaseCount('repair_tickets', 0);
+    }
+
+    public function test_regular_user_cannot_run_management_actions(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::User, 'is_active' => true]);
+        $equipment = Equipment::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ScanEquipmentPage::class, ['equipment' => $equipment])
+            ->call('updateStatus', AssetStatus::Spare->value)
+            ->assertForbidden();
+
+        $this->assertSame(AssetStatus::InService, $equipment->fresh()->status);
     }
 
     public function test_staff_and_admin_can_open_scan_page(): void
@@ -58,12 +130,11 @@ class EquipmentQrTest extends TestCase
             ->assertOk();
     }
 
-    public function test_qr_image_route_returns_svg_for_staff(): void
+    public function test_qr_image_route_returns_svg_for_guest(): void
     {
         $equipment = Equipment::factory()->create();
 
-        $this->actingAs($this->makeStaff())
-            ->get("/qr/equipment/{$equipment->qr_token}.svg")
+        $this->get("/qr/equipment/{$equipment->qr_token}.svg")
             ->assertOk()
             ->assertHeader('Content-Type', 'image/svg+xml');
     }

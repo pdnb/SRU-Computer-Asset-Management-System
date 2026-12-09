@@ -46,6 +46,10 @@ Route::get('/d/{desk:qr_token}', ScanDeskPage::class)->name('qr.desk');
 // QR SVG image — public (used in print pages and external embeds)
 Route::get('/qr/desk/{desk:qr_token}.svg', [QrImageController::class, 'desk'])->name('qr.desk.image');
 
+// Equipment QR — public read-only view; staff/admin get management controls
+Route::get('/e/{equipment:qr_token}', ScanEquipmentPage::class)->name('qr.equipment');
+Route::get('/qr/equipment/{equipment:qr_token}.svg', [QrImageController::class, 'equipment'])->name('qr.equipment.image');
+
 /*
 |--------------------------------------------------------------------------
 | Auth-required QR routes (Admin + Staff only)
@@ -56,8 +60,6 @@ Route::middleware(['auth', EnsureCanUseAssetQr::class])->group(function () {
     Route::get('/account/passkeys', PasskeySettingsPage::class)->name('qr.passkeys');
     Route::get('/a/{asset:qr_token}', ScanAssetPage::class)->name('qr.asset');
     Route::get('/qr/asset/{asset:qr_token}.svg', [QrImageController::class, 'asset'])->name('qr.asset.image');
-    Route::get('/e/{equipment:qr_token}', ScanEquipmentPage::class)->name('qr.equipment');
-    Route::get('/qr/equipment/{equipment:qr_token}.svg', [QrImageController::class, 'equipment'])->name('qr.equipment.image');
 
     Route::get('/inspect/rooms/{room}/start', StartRoomInspectionController::class)->name('inspection.start');
     Route::get('/inspect/sessions/{roomInspection}', RoomInspectionSessionPage::class)->name('inspection.session');

@@ -80,6 +80,7 @@
         @endif
 
         {{-- Quick status change --}}
+        @if ($canManage)
         <div class="mt-4">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">เปลี่ยนสถานะ</p>
             <div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
@@ -105,6 +106,7 @@
                 @endforeach
             </div>
         </div>
+        @endif
     </div>
 
     {{-- ===== IMAGES ===== --}}
@@ -130,7 +132,7 @@
     @php
         $openTickets = $equipment->repairTickets->filter(fn ($t) => $t->status->isOpen());
     @endphp
-    @if ($openTickets->isNotEmpty())
+    @if ($canManage && $openTickets->isNotEmpty())
         <section class="mb-5">
             <h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
                 ใบงานซ่อมที่เปิดอยู่
@@ -228,6 +230,7 @@
         </section>
     @endif
 
+    @if ($canManage)
     {{-- ===== ACTION BUTTONS ===== --}}
     @if (! $showReportForm || ! $showMoveForm)
         <div class="grid grid-cols-2 gap-3 mb-5">
@@ -423,4 +426,5 @@
             <p class="py-6 text-center text-sm text-slate-400">ยังไม่มีประวัติการย้ายตำแหน่ง</p>
         @endif
     </section>
+    @endif
 </div>
