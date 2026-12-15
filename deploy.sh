@@ -13,7 +13,7 @@
 
 set -Eeuo pipefail
 
-PHP_BIN="${PHP_BIN:-/usr/bin/php8.5}"
+PHP_BIN="${PHP_BIN:-/usr/bin/php8.3}"
 COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer || echo "$HOME/.composer/composer")}"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 
