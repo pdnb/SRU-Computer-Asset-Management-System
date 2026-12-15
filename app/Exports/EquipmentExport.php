@@ -46,6 +46,7 @@ class EquipmentExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMa
             'ชื่อห้อง/สถานที่',
             'ตำแหน่งย่อย',
             'IP Address',
+            'MAC Address',
             'สถานะ',
             'ลิงก์สาธารณะ',
         ];
@@ -71,6 +72,7 @@ class EquipmentExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMa
             ($row->room ?? $row->location)?->name,
             $row->location_note,
             $row->ip_address,
+            $row->mac_address,
             $row->status?->label(),
             $row->qr_token ? QrCodeGenerator::equipmentUrl($row->qr_token) : '',
         ];

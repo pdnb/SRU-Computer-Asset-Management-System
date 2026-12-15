@@ -25,6 +25,7 @@ class RoomEquipmentExportTest extends TestCase
             'asset_code' => 'NET-EXP-1',
             'room_id' => $room->id,
             'ip_address' => '10.0.0.5',
+            'mac_address' => 'AA:BB:CC:DD:EE:FF',
             'location_note' => 'ตู้ Rack',
         ]);
         $other = Equipment::factory()->create([
@@ -40,7 +41,9 @@ class RoomEquipmentExportTest extends TestCase
         $this->assertSame($room->code, $rows->first()[7]);
         $this->assertSame('ตู้ Rack', $rows->first()[9]);
         $this->assertSame('10.0.0.5', $rows->first()[10]);
-        $this->assertSame(QrCodeGenerator::equipmentUrl($equipment->qr_token), $rows->first()[12]);
+        $this->assertSame('AA:BB:CC:DD:EE:FF', $rows->first()[11]);
+        $this->assertSame(QrCodeGenerator::equipmentUrl($equipment->qr_token), $rows->first()[13]);
+        $this->assertSame('MAC Address', (new RoomEquipmentExport([]))->headings()[11]);
         $this->assertNotContains($other->asset_code, $rows->pluck(0)->all());
     }
 
