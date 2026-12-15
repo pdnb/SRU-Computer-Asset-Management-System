@@ -110,6 +110,9 @@ class EquipmentForm
                         TextInput::make('mac_address')
                             ->label('MAC Address')
                             ->placeholder('AA:BB:CC:DD:EE:FF')
+                            ->mask('**:**:**:**:**:**')
+                            ->extraInputAttributes(['style' => 'text-transform: uppercase'])
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? strtoupper($state) : null)
                             ->regex('/^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/')
                             ->validationMessages([
                                 'regex' => 'รูปแบบ MAC Address ไม่ถูกต้อง (เช่น AA:BB:CC:DD:EE:FF)',

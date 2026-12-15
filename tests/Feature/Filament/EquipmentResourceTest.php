@@ -12,6 +12,7 @@ use App\Models\Equipment;
 use App\Models\Location;
 use App\Models\Room;
 use App\Models\User;
+use Filament\Forms\Components\TextInput;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -262,6 +263,29 @@ class EquipmentResourceTest extends TestCase
             ])
             ->call('create')
             ->assertHasFormErrors(['mac_address']);
+    }
+
+    public function test_mac_address_input_is_masked(): void
+    {
+        Livewire::actingAs($this->makeAdmin())
+            ->test(CreateEquipment::class)
+            ->assertFormFieldExists('mac_address', fn (TextInput $field): bool => $field->getMask() === '**:**:**:**:**:**');
+    }
+
+    public function test_mac_address_is_saved_in_upper_case(): void
+    {
+        Livewire::actingAs($this->makeAdmin())
+            ->test(CreateEquipment::class)
+            ->fillForm([
+                'asset_code' => 'NET-0004',
+                'category' => EquipmentCategory::Network->value,
+                'name' => 'Router',
+                'mac_address' => 'aa:bb:cc:dd:ee:0f',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('AA:BB:CC:DD:EE:0F', Equipment::query()->where('asset_code', 'NET-0004')->firstOrFail()->mac_address);
     }
 
     public function test_table_can_be_filtered_by_category(): void
