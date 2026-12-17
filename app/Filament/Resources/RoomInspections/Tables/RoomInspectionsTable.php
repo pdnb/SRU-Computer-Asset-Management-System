@@ -47,6 +47,16 @@ class RoomInspectionsTable
             ])
             ->defaultSort('started_at', 'desc')
             ->filters([
+                SelectFilter::make('room_id')
+                    ->label('ห้อง')
+                    ->relationship('room', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('inspector_id')
+                    ->label('ผู้ตรวจ')
+                    ->relationship('inspector', 'name')
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('status')
                     ->label('สถานะ')
                     ->options(collect(RoomInspectionStatus::cases())
